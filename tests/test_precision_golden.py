@@ -1,6 +1,6 @@
 """Retrieval precision must not move: every selection and score in the fixed
-scenarios matches the snapshot (0.4.1 scoring, plus 0.5.0's no-match
-default and word families; see precision_scenarios)."""
+scenarios matches the snapshot (0.4.1 scores, plus the no-match default;
+see precision_scenarios)."""
 import json
 from pathlib import Path
 

@@ -361,7 +361,7 @@ def test_family_leaves_non_words_alone():
 
 
 def test_plan_and_plane_never_match_in_query():
-    cq = DeepCQ(schema=MemorySchema(sections=["fleet", "strategy"]))
+    cq = DeepCQ(schema=MemorySchema(sections=["fleet", "strategy"], word_families=True))
     cq.state.set("fleet", "[fleet]\ntwo planes leased to the airline\n")
     cq.state.set("strategy", "[strategy]\nplanned capex cut\n")
     r = cq.query("what is the plan?")
@@ -370,27 +370,30 @@ def test_plan_and_plane_never_match_in_query():
 
 
 def test_concentrated_reaches_the_section_that_says_concentration():
-    r = _build().query("how concentrated is the portfolio?")
+    r = _build(word_families=True).query("how concentrated is the portfolio?")
     assert r.sections_included == ["decisions"]
     exp = r.explanations["decisions"]
     assert exp.matched_families == ["concentrat~concentration", "concentrated~concentration"]
     assert exp.matched_tokens == []
 
 
-def test_word_families_can_be_turned_off_and_then_match_0_4_scores():
-    r = _build(word_families=False).query("how concentrated is the portfolio?")
+def test_word_families_are_off_by_default_and_then_match_0_4_scores():
+    from deepcq import MemorySchema
+    assert MemorySchema(sections=["a"]).word_families is False
+    r = _build().query("how concentrated is the portfolio?")
     assert r.sections_included == [] and r.explanations["decisions"].matched_families == []
 
 
 def test_direct_matches_never_listed_as_families():
-    exp = _build().query("why did we trim AAPL?").explanations["decisions"]
+    exp = _build(word_families=True).query("why did we trim AAPL?").explanations["decisions"]
     assert "trim" in exp.matched_tokens
     assert not any(f.startswith("trim~") for f in exp.matched_families)
 
 
 def test_family_match_counts_as_lexical_hit_in_calibration():
     from deepcq import LabeledExample, calibrate
-    report = calibrate([LabeledExample(build=_build, query="how concentrated is the portfolio?",
+    report = calibrate([LabeledExample(build=lambda: _build(word_families=True),
+                                       query="how concentrated is the portfolio?",
                                        expected_sections={"decisions"})])
     assert report.lexical_misses == 0
 
@@ -418,3 +421,39 @@ def test_adapters_pass_the_explanation_to_the_model():
     assert ToolContextProvider(_build()).get_context("what is the weather tomorrow?").startswith("Nothing in memory")
     out = LangChainMemoryAdapter(_build()).load_memory_variables({"input": "what is the weather tomorrow?"})
     assert next(iter(out.values())).startswith("Nothing in memory")
+
+
+# --- 0.5.1: word families are opt-in everywhere; reload check never looks clean unrun ---
+
+def test_locate_word_families_switch():
+    from deepcq import locate
+    chunks = ["the trim was for concentration", "weather is fine"]
+    assert locate(chunks, "how concentrated?") == []
+    assert [c.index for c in locate(chunks, "how concentrated?", word_families=True)] == [0]
+
+
+def test_plan_compaction_word_families_switch():
+    turns = ["concentration was too high", "x", "y", "z"]
+    assert plan_compaction(turns, "concentrated", keep_recent=1).relevant == []
+    assert plan_compaction(turns, "concentrated", keep_recent=1, word_families=True).relevant == [0]
+
+
+def test_search_archive_word_families_switch():
+    archive = ["the trim was for concentration"]
+    assert ContextTools(_build(), archive=lambda: archive).search_archive("concentrated").startswith("No archived")
+    on = ContextTools(_build(), archive=lambda: archive, search_word_families=True)
+    assert on.search_archive("concentrated").startswith("[0]")
+
+
+def test_health_report_skips_reload_check_without_tool_contexts():
+    cq = _build()
+    cq.track_usage = True
+    cq.reset_usage()
+    cq.query("why did we trim AAPL?")
+    report = cq.health_report(min_queries=1)
+    assert report.reloaded_after_omit == {}
+    assert any(s.startswith("reloads: no ContextTools context") for s in report.skipped)
+    ContextTools(cq).context("why did we trim AAPL?")
+    assert not any(s.startswith("reloads:") for s in cq.health_report(min_queries=1).skipped)
+    cq.reset_usage()
+    assert any(s.startswith("reloads:") for s in cq.health_report(min_queries=1).skipped)

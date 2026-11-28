@@ -114,8 +114,9 @@ surviving token is paired with a suffix-stripped stem (`spikes` → `spike`,
 `running` → `run`). No external NLP dependency — it's a small suffix-rule
 table plus a doubled-consonant cleanup (`running` → `runn` → `run`).
 
-**Word families (0.5.0).** A query word that matches nothing directly is
-also compared by its word family (`tokens.family_keys()`), so
+**Word families (opt-in).** With `MemorySchema(word_families=True)` (or
+`locate(..., word_families=True)`), a query word that matches nothing
+directly is also compared by its word family (`tokens.family_keys()`), so
 "concentrated" matches "concentration", "position" matches "positions",
 "rated" matches "rate" and "limits" matches "limit". The rules are fixed:
 plural, -ed/-ing, then -ion, -ence/-ance and -ate, with minimum root
@@ -125,7 +126,10 @@ shortened by a final -e, so "plan" and "plane" or "rat" and "rate" never
 match, and "caring" matches "care" but not "car".
 Family matches count like direct ones and are listed in
 `ScoreExplanation.matched_families` ("concentrated~concentration").
-`MemorySchema(word_families=False)` turns them off.
+Off by default since 0.5.1: on an integrator's labelled set they lowered
+precision (best threshold 0.20 → 0.24, precision 0.579 → 0.550) without
+raising recall. Calibrate with and without before turning them on. The
+agent's `search_memory` covers other word forms in any language either way.
 
 ### 3. Scoring sections (`intent.py`)
 

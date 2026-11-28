@@ -101,12 +101,14 @@ class MemorySchema:
         so scoring stays deterministic. Empty (default) changes nothing.
 
     word_families:
-        True (default): a query word also matches other forms of the same
-        word in memory ("concentrated" matches "concentration"), using the
-        fixed rules of tokens.family_keys(); different words such as
-        "plan" and "plane" never match. Listed per section in
-        ScoreExplanation.matched_families. False: only exact words and
-        their stems match (0.5.0 and earlier).
+        False (default): only exact words and their stems match. True: a
+        query word also matches other forms of the same word in memory
+        ("concentrated" matches "concentration"), using the fixed rules of
+        tokens.family_keys(); different words such as "plan" and "plane"
+        never match. Listed per section in ScoreExplanation.matched_families.
+        Off by default since 0.5.1: on an integrator's labelled set it
+        lowered precision without raising recall. Calibrate before turning
+        it on.
 
     max_chars:
         Context budget for query(), in characters of returned content
@@ -129,7 +131,7 @@ class MemorySchema:
     schema_weight: float = 1.0
     descriptions: dict[str, str] = field(default_factory=dict)
     score_descriptions: bool = True
-    word_families: bool = True
+    word_families: bool = False
     max_chars: int | None = DEFAULT_MAX_CHARS
     pinned: Sequence[str] = ()
 

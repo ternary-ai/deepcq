@@ -75,6 +75,8 @@ class ContextTools:
     When nothing in memory matches, query() returns no content (unless
     the schema sets fallback_include_all=True); the note then says so and
     lists every stored section and entry, so the model loads what it needs.
+    search_word_families:
+        Passed to locate() for search_archive (default False).
     search_max_hits:
         At most this many matching lines per search_memory call; the reply
         says how many more there were.
@@ -94,6 +96,7 @@ class ContextTools:
         search_max_results: int = 5,
         search_max_chars: int | None = None,
         search_threshold: float = 0.3,
+        search_word_families: bool = False,
         max_note_entries: int = 20,
         search_max_hits: int = 30,
         list_name: str = "list_sections",
@@ -109,6 +112,7 @@ class ContextTools:
         self.search_max_results = search_max_results
         self.search_max_chars = search_max_chars
         self.search_threshold = search_threshold
+        self.search_word_families = search_word_families
         self.max_note_entries = max_note_entries
         self.search_max_hits = search_max_hits
         self.list_name, self.load_name, self.search_name = list_name, load_name, search_name
@@ -136,6 +140,7 @@ class ContextTools:
             kwargs["max_chars"] = max_chars
         result = cq.query(query, **kwargs)
         self._stats["context"] += 1
+        cq._tool_contexts += 1
 
         content = result.content
         included = set(result.sections_included)
@@ -338,6 +343,7 @@ class ContextTools:
         found = locate(
             items, query, confidence_threshold=self.search_threshold,
             max_candidates=self.search_max_results, max_chars=self.search_max_chars,
+            word_families=self.search_word_families,
         )
         self._stats["search"] += 1
         if not found:

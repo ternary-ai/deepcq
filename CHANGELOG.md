@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.5.1 — 2026-11-28
+
+### Changed
+
+- **Word families are off by default.** `MemorySchema.word_families`
+  now defaults to `False`. Calibrated on an integrator's labelled set,
+  they raised the best threshold from 0.20 to 0.24 and lowered precision
+  from 0.579 to 0.550, with recall at 1.000 either way: a cost to
+  precision with no gain. Set `word_families=True` to use them, and
+  calibrate with and without first. With them off, every score in the
+  regression set is again the 0.4.1 score; the only selection change from
+  0.4.1 left is the no-match default. The agent's `search_memory` matches
+  other word forms in any language regardless of this setting.
+
+### Added
+
+- **`word_families=` on `locate()`, `plan_compaction()` and
+  `ContextTools(search_word_families=...)`** (for `search_archive`), all
+  off by default. In 0.5.0, `locate()` always used them and couldn't be
+  calibrated without them.
+
+### Fixed
+
+- **The reload check can't look clean when it never ran.** Without a
+  `ContextTools` context on the instance, no reload can be observed, so
+  `health_report()` now lists the reload check in `skipped` instead of
+  reporting empty `reloaded_after_omit` / `reloaded_while_included`.
+
 ## 0.5.0 — 2026-11-28
 
 Some agents let the model manage its own context: it inspects what exists,

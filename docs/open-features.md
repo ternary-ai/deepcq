@@ -233,8 +233,8 @@ only if an integration without tools needs other languages.
   Zinsen").
 - Text without spaces (Chinese, Japanese, Thai) becomes one token, so
   `query()` never matches it.
-- Word families use English endings ("Kündigung" and "Kündigungen" don't
-  join in scoring; in search_memory they do).
+- Word families (opt-in since 0.5.1) use English endings ("Kündigung" and
+  "Kündigungen" don't join in scoring; in search_memory they do).
 - Directions, all without language packs: split text in those scripts into
   character pairs by Unicode script (Lucene's CJK approach); weight words
   by how many sections contain them, so function words in any language
@@ -255,9 +255,13 @@ The changelog has the details.
   `get_section()`, omitted-section note and reload tool, pre-chunked
   `locate()`, lexical misses in `calibrate()`.
 - **0.4.1**: no default budget; bug fixes.
+- **0.5.1**: word families off by default (they cost precision on an
+  integrator's labelled set), `word_families=` on `locate()`,
+  `plan_compaction()` and `ContextTools` archive search, reload check
+  reported as skipped when no `ContextTools` context was built.
 - **0.5.0**: no-match questions return nothing (`fallback_include_all`
   defaults to `False`), word families ("concentrated" matches
-  "concentration"), `search_memory()` (grep over memory with the dynamic
+  "concentration"; opt-in since 0.5.1), `search_memory()` (grep over memory with the dynamic
   regex) and partial reads, `QueryResult.for_prompt()`, `ContextTools` (load tool in the core, provider tool formats,
   misses counted), net-saving guard, reload counters,
   `plan_compaction()`, context fingerprints, notes and reference entries by
