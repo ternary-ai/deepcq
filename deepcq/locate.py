@@ -34,6 +34,7 @@ def locate(
     recency: dict[int, Recency] | None = None,
     now: float | None = None,
     max_chars: int | None = DEFAULT_MAX_CHARS,
+    word_families: bool = False,
 ) -> list[Candidate]:
     """
     `text` is either one string, split on `chunk_on` (blank chunks dropped,
@@ -52,6 +53,9 @@ def locate(
     index), a chunk that doesn't fit is skipped, never truncated, and the
     cut is logged and counted as "budget_cut". `max_candidates` applies
     first, then the budget. The result stays sorted by index.
+
+    `word_families` (default False) also matches other forms of a query
+    word, as MemorySchema.word_families does for query().
     """
     validate_max_chars(max_chars)
     if isinstance(text, str):
@@ -69,6 +73,7 @@ def locate(
         fallback_include_all=False,
         anchor_patterns=anchor_patterns,
         max_chars=None,
+        word_families=word_families,
     )
     # An internal, throwaway instance: no usage counters, and no memory-gap
     # reports — the text being searched isn't stored memory.

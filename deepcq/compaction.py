@@ -46,6 +46,7 @@ def plan_compaction(
     max_relevant: int = 4,
     confidence_threshold: float = 0.3,
     max_chars: int | None = None,
+    word_families: bool = False,
 ) -> CompactionPlan:
     """
     Plan which `turns` (strings, or History Turns rendered "role: text")
@@ -53,7 +54,7 @@ def plan_compaction(
     `max_relevant` older turns scoring >= `confidence_threshold`, highest
     score first. `max_chars` caps the older turns kept (recent turns are
     always kept). Relevant turns cut by either cap are listed in
-    `relevant_dropped` and logged.
+    `relevant_dropped` and logged. `word_families` goes to locate().
     """
     if keep_recent < 0 or max_relevant < 0:
         raise ValueError("keep_recent and max_relevant must be >= 0")
@@ -62,13 +63,14 @@ def plan_compaction(
     recent = list(range(max(0, n - keep_recent), n))
     older = texts[: n - len(recent)]
 
-    scored = locate(older, query, confidence_threshold=confidence_threshold) if older else []
+    scored = locate(older, query, confidence_threshold=confidence_threshold,
+                    word_families=word_families) if older else []
     scores = {c.index: c.score for c in scored}
     relevant: list[int] = []
     if max_relevant and scored:
         capped = locate(
             older, query, confidence_threshold=confidence_threshold,
-            max_candidates=max_relevant, max_chars=max_chars,
+            max_candidates=max_relevant, max_chars=max_chars, word_families=word_families,
         )
         relevant = [c.index for c in capped]
     relevant_dropped = sorted(set(scores) - set(relevant))

@@ -556,6 +556,9 @@ class DeepCQ:
     def reset_usage(self) -> None:
         """Zero this instance's usage counters."""
         self._queries = 0
+        # Contexts built by ContextTools on this instance: reloads can only
+        # be observed after one (see health_report()).
+        self._tool_contexts = 0
         self._usage = {sec: SectionUsage() for sec in self.schema.sections}
         self._fallbacks: Counter[str] = Counter()
         self._gaps: Counter[str] = Counter()
@@ -631,6 +634,11 @@ class DeepCQ:
                 report.skipped.append(
                     f"never/always included, never present: {self._queries} queries observed, "
                     f"need min_queries={min_queries}"
+                )
+            if self._tool_contexts == 0:
+                report.skipped.append(
+                    "reloads: no ContextTools context was built on this instance, so no reload "
+                    "could be observed (count reloads yourself if your agent loads sections another way)"
                 )
             if withheld:
                 report.skipped.append(f"{withheld} count(s) below min_count={min_count} withheld")
