@@ -132,6 +132,10 @@ class ReferenceData(VocabCache):
         self._ensure_loaded()
         return self._data.get(key, default)
 
+    def keys(self) -> list[str]:
+        self._ensure_loaded()
+        return list(self._data.keys())
+
     def set(self, key: str, value) -> None:
         self._ensure_loaded()
         self._data[key] = value

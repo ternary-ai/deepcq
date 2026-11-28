@@ -1,5 +1,88 @@
 # Changelog
 
+## 0.5.0 — 2026-11-28
+
+Some agents let the model manage its own context: it inspects what exists,
+loads what it needs and archives the rest (as in NVIDIA's "Letting Models
+Manage Their Own Context"). deepcq stays the read layer between memory and
+agent. This release gives such a model read-only tools and reports how it
+used them. Nothing here writes, edits, compacts or archives memory, and no
+model is called.
+
+**Retrieval precision is unchanged.** Scoring and selection are untouched:
+for the same memory and question, `query()` and `locate()` return the same
+sections, scores and content as 0.4.1. A new regression test
+(`tests/test_precision_golden.py`) checks this across 126 `query()` cases
+in 7 schema configurations and 36 `locate()` cases against a snapshot taken
+from 0.4.1 before this release was built.
+
+### Added
+
+- **`ContextTools(cq)`**: read-only tools for a model that manages its context.
+  - `context(query)` returns `query()`'s content unchanged, followed by a
+    note: the gap note, the sections and entries left out (with size and
+    description), and how to load one. Returned as `ToolContext` (`text`,
+    `content`, `note`, `result`, `net`, `map_only`).
+  - Tools: `list_sections()`, `load_section(name)`, and
+    `search_archive(query)` (`locate()` over a caller-supplied `archive`;
+    deepcq doesn't store it). `specs(format="generic" | "anthropic" |
+    "openai")` gives the tool definitions. They hold no memory content and
+    stay the same while the schema does, so they cache well. `handle(name,
+    arguments)` dispatches a tool call.
+  - **Map-only fallback.** When nothing matches, `context()` puts the list
+    of stored sections in the context instead of all of memory, so the
+    model loads what it needs. Logged and counted as `fallback_map_only`.
+    `unfiltered_fallback=True` keeps `query()`'s include-all behaviour.
+    `query()`'s own default (`fallback_include_all=True`) is unchanged.
+  - Fallback kinds, all logged and counted: an unknown section name
+    (`tool_miss`, and the reply lists what is stored), an unknown tool or
+    missing argument (`tool_bad_call`), and a note that cancels the
+    filtering saving (`no_net_saving`). Per-instance activity is in
+    `stats()`.
+  - `record_queries=True` keeps a `reload_log()` of `ReloadRecord`s (query,
+    included sections, sections reloaded after omission) for a review. It
+    holds query text, so it's off by default.
+- **Reload feedback.** `SectionUsage.reloaded_after_omit` and
+  `reloaded_while_included` count loads through `ContextTools`, once per
+  section per context. `HealthReport` lists both, most-reloaded first and
+  subject to `min_count`. Many reloads after omission point to a threshold
+  that is too strict or a missing description or keyword. Scoring never
+  adapts by itself.
+- **`plan_compaction(turns, query, keep_recent=4, max_relevant=4)`**
+  returns a `CompactionPlan`: the chat turns to keep verbatim (the recent
+  ones plus the most relevant older ones, found with `locate()`) and the
+  ones to drop. Relevant turns cut by `max_relevant` or `max_chars` are
+  listed in `relevant_dropped` and logged. Takes strings or `History`
+  turns. The agent summarises or archives the dropped turns; there is no
+  summariser callback.
+- **Context fingerprints.** `QueryResult.fingerprints` holds a short hash
+  per returned piece (included sections, then `cache`/`history`).
+  `result.changed_since(previous)` returns a `ContextChange` (added,
+  removed, changed, unchanged, common prefix length), so a harness can tell
+  whether a cached prompt prefix still holds. Content stays in schema
+  order and byte-identical for the same input; this is now tested.
+- **`QueryResult.net_saving(overhead_chars)`** returns a `NetSaving`
+  (saved, overhead, net, `regressed`). It is pure; `ContextTools.context()`
+  applies it to its own note and logs and counts regressions.
+- **Notes and reference entries by key.** `DeepCQ.get_section()` now also
+  finds `"client"` / `"notes:client"` and `"benchmark"` /
+  `"reference:benchmark"`, using exact keys (case-insensitive) after every
+  header lookup has failed, so names that matched before still match the
+  same text. `DeepCQ.entry_names()` lists them; `ReferenceData.keys()` is new.
+- **`benchmarks/context_modes.py`** compares the characters sent and the
+  item precision and recall for full memory, `query()`, and `query()` with
+  the tools, using an oracle reloader. On its 17 maintainer-labelled
+  questions: full 677 chars / 0.12 / 1.00; `query()` 195 / 0.70 / 0.91;
+  with tools 386 / 0.85 / 1.00, using 4 loads. The note costs about 35
+  characters per stored item, which outweighs the saving on this
+  677-character memory. It's an illustration of the mechanism, not the
+  public benchmark, and it doesn't measure a real model.
+
+### Changed
+
+- The ternary `ToolContextProvider.get_section()` now logs and counts an
+  unknown name as `tool_miss` (the reply is unchanged).
+
 ## 0.4.1 — 2026-11-13
 
 ### Changed

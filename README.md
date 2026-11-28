@@ -351,6 +351,53 @@ records likewise carry no query text or figures by default;
 names of undeclared headers found in memory (which are always listed in
 `result.unknown_sections`).
 
+### With model-managed context (0.5.0)
+
+Some agents let the model manage its own context: it inspects what exists,
+loads what it needs and archives the rest. deepcq stays the read layer
+underneath. It decides what the agent needs for this question; the agent
+and its model decide what to keep. `ContextTools` gives the model read-only
+tools for that, and reports how it used them. Nothing in it writes, edits,
+compacts or archives memory, and no model is called.
+
+```python
+from deepcq import ContextTools
+
+tools = ContextTools(cq, archive=lambda: archived_turns)  # archive is optional
+ctx = tools.context("why did we trim AAPL?")
+prompt = f"Memory:\n{ctx.text}"          # content, gaps, and what was left out
+tool_defs = tools.specs("anthropic")       # or "openai", "generic"
+reply = tools.handle(call.name, call.input)  # list_sections / load_section / search_archive
+```
+
+- `context()` returns query()'s content unchanged, followed by a note: the
+  gap note, the sections and `notes:`/`reference:` entries left out (with
+  size and description), and how to load one. When nothing matches, it
+  puts that list in the context instead of all of memory (logged and
+  counted as `fallback_map_only`; `unfiltered_fallback=True` keeps
+  query()'s behaviour). When the note cancels the saving, `ctx.net` says
+  so and it is counted as `no_net_saving`.
+- Tool definitions hold no memory content and stay the same while the
+  schema does, so they cache well. An unknown section is answered with
+  what is stored and counted as `tool_miss`; a bad call as `tool_bad_call`.
+- Loads feed back into the health report: `reloaded_after_omit` (the
+  filter left out something the model wanted — check the threshold,
+  description or keywords) and `reloaded_while_included`. Scoring never
+  adapts by itself. `record_queries=True` keeps a `reload_log()` of
+  queries and reloads for a review; it holds query text, so it's off by
+  default.
+- `plan_compaction(turns, query, keep_recent=4, max_relevant=4)` says which
+  chat turns to keep verbatim (the recent ones plus the relevant older
+  ones) and which to drop. The agent summarises or archives the dropped
+  turns its own way.
+- `result.fingerprints` and `result.changed_since(previous)` tell the
+  harness which pieces of the context changed between calls and how long
+  the unchanged prefix is, for prompt caching. Content is always in schema
+  order, byte-identical for the same memory and question.
+
+`python -m benchmarks.context_modes` compares full memory, query() and
+query() with the tools (using an oracle reloader) on a small fixed set.
+
 ### Measuring what word matching misses
 
 `calibrate()` also reports `lexical_misses`: expected sections that shared
@@ -370,8 +417,9 @@ fallback returns the highest-scoring sections that fit and says so in
 The fallback is never silent: the result has `fallback_used=True` and a
 `fallback_reason`, a warning is logged on the `"deepcq"` logger, and
 `deepcq.fallback_counts()` returns per-kind totals (`no_section_scored`,
-`no_section_present`, plus `absent_only`, `budget_cut` and
-`duplicate_section` — see above) since process start or the last
+`no_section_present`, plus `absent_only`, `budget_cut`,
+`duplicate_section`, and from `ContextTools` `fallback_map_only`,
+`no_net_saving`, `tool_miss` and `tool_bad_call` — see above) since process start or the last
 `deepcq.reset_fallback_counts()`. Check them before trusting a reduction
 number.
 
@@ -389,6 +437,8 @@ deepcq/
 │   ├── anchors.py               # literal-anchor extraction
 │   ├── decay.py                 # Recency + decay functions
 │   ├── usage.py                 # usage counters + health report
+│   ├── tools.py                 # ContextTools: read-only tools for model-managed context
+│   ├── compaction.py            # plan_compaction(): which chat turns to keep verbatim
 │   ├── vocabulary.py            # SynonymMap, load_pack()
 │   ├── vocab_packs/             # built-in synonym packs (finance.json)
 │   ├── phrases.py               # extract_phrases() for phrase-aware matching
@@ -411,6 +461,8 @@ deepcq/
 │   ├── claude_agents_sdk.py
 │   ├── qwen_agents_sdk.py
 │   └── google_a2a.py
+├── benchmarks/
+│   └── context_modes.py         # full vs query() vs query() + tools
 └── tests/
 ```
 

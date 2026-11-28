@@ -1,0 +1,3492 @@
+{
+ "locate": {
+  "list | Fed rates": [],
+  "list | any news on NVDA?": [
+   [
+    5,
+    "1.0"
+   ],
+   [
+    6,
+    "0.3333"
+   ]
+  ],
+  "list | cash weight 14.5%": [
+   [
+    0,
+    "0.5"
+   ]
+  ],
+  "list | did NVDA beat Q3 FY2026 estimates?": [
+   [
+    6,
+    "1.0"
+   ]
+  ],
+  "list | how concentrated is the portfolio?": [],
+  "list | is 1,250,000 in the book?": [
+   [
+    1,
+    "1.0"
+   ]
+  ],
+  "list | restricted list and compliance status": [],
+  "list | show me VaR and position limits": [
+   [
+    3,
+    "0.6"
+   ]
+  ],
+  "list | summarize everything about risk and decisions": [],
+  "list | what does the client prefer?": [],
+  "list | what happened on 2026-10-02?": [],
+  "list | what is our AAPL position?": [
+   [
+    0,
+    "0.3333"
+   ],
+   [
+    1,
+    "0.3333"
+   ],
+   [
+    3,
+    "0.6667"
+   ]
+  ],
+  "list | what is the max drawdown?": [
+   [
+    2,
+    "0.5"
+   ],
+   [
+    3,
+    "1.0"
+   ]
+  ],
+  "list | what is the thesis on MSFT cloud?": [],
+  "list | what is the weather tomorrow?": [],
+  "list | what's the user's plan for rates": [],
+  "list | when is the 10-K review due?": [],
+  "list | why did we trim AAPL?": [
+   [
+    0,
+    "0.5"
+   ],
+   [
+    1,
+    "0.5"
+   ]
+  ],
+  "string | Fed rates": [],
+  "string | any news on NVDA?": [
+   [
+    4,
+    "1.0"
+   ],
+   [
+    5,
+    "0.3333"
+   ]
+  ],
+  "string | cash weight 14.5%": [
+   [
+    0,
+    "0.5"
+   ]
+  ],
+  "string | did NVDA beat Q3 FY2026 estimates?": [
+   [
+    5,
+    "1.0"
+   ]
+  ],
+  "string | how concentrated is the portfolio?": [],
+  "string | is 1,250,000 in the book?": [
+   [
+    1,
+    "1.0"
+   ]
+  ],
+  "string | restricted list and compliance status": [],
+  "string | show me VaR and position limits": [
+   [
+    3,
+    "0.6"
+   ]
+  ],
+  "string | summarize everything about risk and decisions": [],
+  "string | what does the client prefer?": [],
+  "string | what happened on 2026-10-02?": [],
+  "string | what is our AAPL position?": [
+   [
+    0,
+    "0.3333"
+   ],
+   [
+    1,
+    "0.3333"
+   ],
+   [
+    3,
+    "0.6667"
+   ]
+  ],
+  "string | what is the max drawdown?": [
+   [
+    2,
+    "0.5"
+   ],
+   [
+    3,
+    "1.0"
+   ]
+  ],
+  "string | what is the thesis on MSFT cloud?": [],
+  "string | what is the weather tomorrow?": [],
+  "string | what's the user's plan for rates": [],
+  "string | when is the 10-K review due?": [],
+  "string | why did we trim AAPL?": [
+   [
+    0,
+    "0.5"
+   ],
+   [
+    1,
+    "0.5"
+   ]
+  ]
+ },
+ "query": {
+  "budget | Fed rates": {
+   "content": "4dd1065aaf774874",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "1.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | any news on NVDA?": {
+   "content": "0b797f2ec7ab070f",
+   "excluded": [
+    "risk",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "news"
+   ],
+   "over_budget": [
+    "decisions"
+   ],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "1.0",
+    "positions": "0.3333",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | cash weight 14.5%": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | did NVDA beat Q3 FY2026 estimates?": {
+   "content": "51eb92a95de34c8e",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.1667",
+    "news": "1.0",
+    "positions": "0.1667",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | how concentrated is the portfolio?": {
+   "content": "6045d61d0ec7b3bf",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk"
+   ],
+   "over_budget": [
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": [
+    "cache",
+    "history"
+   ]
+  },
+  "budget | is 1,250,000 in the book?": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "unmatched_anchor"
+   ],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | restricted list and compliance status": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.7143",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | show me VaR and position limits": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.8",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | summarize everything about risk and decisions": {
+   "content": "62128dec919ff38c",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.1667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": [
+    "history"
+   ]
+  },
+  "budget | what does the client prefer?": {
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "absent_section"
+   ],
+   "included": [],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | what happened on 2026-10-02?": {
+   "content": "f0ac87b90484e18b",
+   "excluded": [
+    "positions",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "compliance"
+   ],
+   "over_budget": [
+    "decisions"
+   ],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | what is our AAPL position?": {
+   "content": "6045d61d0ec7b3bf",
+   "excluded": [
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "risk"
+   ],
+   "over_budget": [
+    "decisions"
+   ],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.3333",
+    "risk": "0.6667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": [
+    "history"
+   ]
+  },
+  "budget | what is the max drawdown?": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | what is the thesis on MSFT cloud?": {
+   "content": "87bc29d0fe29bbcd",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "theses"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.25",
+    "risk": "0.0",
+    "theses": "0.5"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | what is the weather tomorrow?": {
+   "content": "6045d61d0ec7b3bf",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk"
+   ],
+   "over_budget": [
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": [
+    "cache",
+    "history"
+   ]
+  },
+  "budget | what's the user's plan for rates": {
+   "content": "c1fe37e8130d19b8",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.5",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | when is the 10-K review due?": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "budget | why did we trim AAPL?": {
+   "content": "62128dec919ff38c",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
+   ],
+   "over_budget": [
+    "positions"
+   ],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.5",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": [
+    "history"
+   ]
+  },
+  "default | Fed rates": {
+   "content": "4dd1065aaf774874",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "1.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | any news on NVDA?": {
+   "content": "eee7d17b323c6b2c",
+   "excluded": [
+    "risk",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "news",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "1.0",
+    "positions": "0.3333",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | cash weight 14.5%": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | did NVDA beat Q3 FY2026 estimates?": {
+   "content": "51eb92a95de34c8e",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.1667",
+    "news": "1.0",
+    "positions": "0.1667",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | how concentrated is the portfolio?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | is 1,250,000 in the book?": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "unmatched_anchor"
+   ],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | restricted list and compliance status": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.7143",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | show me VaR and position limits": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.8",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | summarize everything about risk and decisions": {
+   "content": "c5c3f807ab472520",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.1667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | what does the client prefer?": {
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "absent_section"
+   ],
+   "included": [],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | what happened on 2026-10-02?": {
+   "content": "67cd6b6af4b96380",
+   "excluded": [
+    "positions",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | what is our AAPL position?": {
+   "content": "b31e1818bef8e307",
+   "excluded": [
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "risk",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.3333",
+    "risk": "0.6667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | what is the max drawdown?": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | what is the thesis on MSFT cloud?": {
+   "content": "87bc29d0fe29bbcd",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "theses"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.25",
+    "risk": "0.0",
+    "theses": "0.5"
+   },
+   "tiers_over_budget": []
+  },
+  "default | what is the weather tomorrow?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | what's the user's plan for rates": {
+   "content": "c1fe37e8130d19b8",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.5",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | when is the 10-K review due?": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "default | why did we trim AAPL?": {
+   "content": "3b5b6cc2f1f31462",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.5",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | Fed rates": {
+   "content": "4dd1065aaf774874",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "1.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | any news on NVDA?": {
+   "content": "eee7d17b323c6b2c",
+   "excluded": [
+    "risk",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "news",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "1.0",
+    "positions": "0.3333",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | cash weight 14.5%": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | did NVDA beat Q3 FY2026 estimates?": {
+   "content": "51eb92a95de34c8e",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.1667",
+    "news": "1.0",
+    "positions": "0.1667",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | how concentrated is the portfolio?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | is 1,250,000 in the book?": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "unmatched_anchor"
+   ],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | restricted list and compliance status": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.7143",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | show me VaR and position limits": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | summarize everything about risk and decisions": {
+   "content": "c5c3f807ab472520",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.1667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | what does the client prefer?": {
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "absent_section"
+   ],
+   "included": [],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | what happened on 2026-10-02?": {
+   "content": "67cd6b6af4b96380",
+   "excluded": [
+    "positions",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | what is our AAPL position?": {
+   "content": "b31e1818bef8e307",
+   "excluded": [
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "risk",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.3333",
+    "risk": "0.6667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | what is the max drawdown?": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | what is the thesis on MSFT cloud?": {
+   "content": "87bc29d0fe29bbcd",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "theses"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.25",
+    "risk": "0.0",
+    "theses": "0.5"
+   },
+   "tiers_over_budget": []
+  },
+  "described | what is the weather tomorrow?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | what's the user's plan for rates": {
+   "content": "c1fe37e8130d19b8",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.5",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | when is the 10-K review due?": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "described | why did we trim AAPL?": {
+   "content": "3b5b6cc2f1f31462",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.5",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | Fed rates": {
+   "content": "4dd1065aaf774874",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "1.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | any news on NVDA?": {
+   "content": "eee7d17b323c6b2c",
+   "excluded": [
+    "risk",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "news",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "1.0",
+    "positions": "0.3333",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | cash weight 14.5%": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | did NVDA beat Q3 FY2026 estimates?": {
+   "content": "51eb92a95de34c8e",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.1667",
+    "news": "1.0",
+    "positions": "0.1667",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | how concentrated is the portfolio?": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.6667",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | is 1,250,000 in the book?": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "unmatched_anchor"
+   ],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | restricted list and compliance status": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.7143",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | show me VaR and position limits": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.8",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | summarize everything about risk and decisions": {
+   "content": "c5c3f807ab472520",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.1667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | what does the client prefer?": {
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "absent_section"
+   ],
+   "included": [],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | what happened on 2026-10-02?": {
+   "content": "67cd6b6af4b96380",
+   "excluded": [
+    "positions",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | what is our AAPL position?": {
+   "content": "b31e1818bef8e307",
+   "excluded": [
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "risk",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.3333",
+    "risk": "0.6667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | what is the max drawdown?": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | what is the thesis on MSFT cloud?": {
+   "content": "87bc29d0fe29bbcd",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "theses"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.25",
+    "risk": "0.0",
+    "theses": "0.5"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | what is the weather tomorrow?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | what's the user's plan for rates": {
+   "content": "c1fe37e8130d19b8",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.5",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | when is the 10-K review due?": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "keywords | why did we trim AAPL?": {
+   "content": "3b5b6cc2f1f31462",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.5",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | Fed rates": {
+   "content": "4dd1065aaf774874",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "1.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | any news on NVDA?": {
+   "content": "eee7d17b323c6b2c",
+   "excluded": [
+    "risk",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "news",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "1.0",
+    "positions": "0.3333",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | cash weight 14.5%": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | did NVDA beat Q3 FY2026 estimates?": {
+   "content": "51eb92a95de34c8e",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.1667",
+    "news": "1.0",
+    "positions": "0.1667",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | how concentrated is the portfolio?": {
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | is 1,250,000 in the book?": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "unmatched_anchor"
+   ],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | restricted list and compliance status": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.7143",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | show me VaR and position limits": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.8",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | summarize everything about risk and decisions": {
+   "content": "c5c3f807ab472520",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.1667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | what does the client prefer?": {
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "absent_section"
+   ],
+   "included": [],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | what happened on 2026-10-02?": {
+   "content": "67cd6b6af4b96380",
+   "excluded": [
+    "positions",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | what is our AAPL position?": {
+   "content": "b31e1818bef8e307",
+   "excluded": [
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "risk",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.3333",
+    "risk": "0.6667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | what is the max drawdown?": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | what is the thesis on MSFT cloud?": {
+   "content": "87bc29d0fe29bbcd",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "theses"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.25",
+    "risk": "0.0",
+    "theses": "0.5"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | what is the weather tomorrow?": {
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | what's the user's plan for rates": {
+   "content": "c1fe37e8130d19b8",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.5",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | when is the 10-K review due?": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "no_fallback | why did we trim AAPL?": {
+   "content": "3b5b6cc2f1f31462",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.5",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | Fed rates": {
+   "content": "cf846ec85ebf101b",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "1.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | any news on NVDA?": {
+   "content": "edd10e94b1b94d2b",
+   "excluded": [
+    "risk",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "news",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "1.0",
+    "positions": "0.3333",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | cash weight 14.5%": {
+   "content": "6b45247d2a5f241a",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | did NVDA beat Q3 FY2026 estimates?": {
+   "content": "2a21f73218c19720",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.1667",
+    "news": "1.0",
+    "positions": "0.1667",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | how concentrated is the portfolio?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | is 1,250,000 in the book?": {
+   "content": "6b45247d2a5f241a",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [
+    "unmatched_anchor"
+   ],
+   "included": [
+    "positions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | restricted list and compliance status": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.7143",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | show me VaR and position limits": {
+   "content": "f0ac87b90484e18b",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.8",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | summarize everything about risk and decisions": {
+   "content": "72b30ab66e134363",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.1667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | what does the client prefer?": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [
+    "absent_section"
+   ],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | what happened on 2026-10-02?": {
+   "content": "67cd6b6af4b96380",
+   "excluded": [
+    "positions",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | what is our AAPL position?": {
+   "content": "7ff16eab1a9e2ee4",
+   "excluded": [
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "risk",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.3333",
+    "risk": "0.6667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | what is the max drawdown?": {
+   "content": "f0ac87b90484e18b",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | what is the thesis on MSFT cloud?": {
+   "content": "a637dea565353623",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "theses",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.25",
+    "risk": "0.0",
+    "theses": "0.5"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | what is the weather tomorrow?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | what's the user's plan for rates": {
+   "content": "2688683011fdf13a",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.5",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | when is the 10-K review due?": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "pinned | why did we trim AAPL?": {
+   "content": "1a84551b2f9fa854",
+   "excluded": [
+    "risk",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.5",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | Fed rates": {
+   "content": "4dd1065aaf774874",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "1.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | any news on NVDA?": {
+   "content": "51eb92a95de34c8e",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "1.0",
+    "positions": "0.3333",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | cash weight 14.5%": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | did NVDA beat Q3 FY2026 estimates?": {
+   "content": "51eb92a95de34c8e",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.1667",
+    "news": "1.0",
+    "positions": "0.1667",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | how concentrated is the portfolio?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | is 1,250,000 in the book?": {
+   "content": "d106a8a40b022d68",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [
+    "unmatched_anchor"
+   ],
+   "included": [
+    "positions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "1.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | restricted list and compliance status": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.7143",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | show me VaR and position limits": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.8",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | summarize everything about risk and decisions": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.1667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | what does the client prefer?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | what happened on 2026-10-02?": {
+   "content": "67cd6b6af4b96380",
+   "excluded": [
+    "positions",
+    "news",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | what is our AAPL position?": {
+   "content": "a4f7da9317ce7556",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.3333",
+    "news": "0.0",
+    "positions": "0.3333",
+    "risk": "0.6667",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | what is the max drawdown?": {
+   "content": "967093ff9e3172e0",
+   "excluded": [
+    "positions",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "risk"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "1.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | what is the thesis on MSFT cloud?": {
+   "content": "87bc29d0fe29bbcd",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "theses"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.25",
+    "risk": "0.0",
+    "theses": "0.5"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | what is the weather tomorrow?": {
+   "content": "c399e42fa3ce93e4",
+   "excluded": [],
+   "fallback": true,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | what's the user's plan for rates": {
+   "content": "c1fe37e8130d19b8",
+   "excluded": [
+    "positions",
+    "risk",
+    "theses",
+    "decisions",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "news"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "0.0",
+    "news": "0.5",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | when is the 10-K review due?": {
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
+    "positions",
+    "risk",
+    "news",
+    "theses",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "compliance"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "1.0",
+    "decisions": "0.0",
+    "news": "0.0",
+    "positions": "0.0",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  },
+  "strict | why did we trim AAPL?": {
+   "content": "3b5b6cc2f1f31462",
+   "excluded": [
+    "risk",
+    "news",
+    "theses",
+    "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "positions",
+    "decisions"
+   ],
+   "over_budget": [],
+   "scores": {
+    "client": "0.0",
+    "compliance": "0.0",
+    "decisions": "1.0",
+    "news": "0.0",
+    "positions": "0.5",
+    "risk": "0.0",
+    "theses": "0.0"
+   },
+   "tiers_over_budget": []
+  }
+ }
+}
