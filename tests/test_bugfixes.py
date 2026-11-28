@@ -134,7 +134,7 @@ def test_filtered_content_never_longer_than_original():
 
 def _cq():
     schema = MemorySchema(sections=["status", "errors", "audit"],
-                          keywords={"audit": ["audit", "findings"]})
+                          keywords={"audit": ["audit", "findings"]}, fallback_include_all=True)
     cq = DeepCQ(schema=schema)
     cq.state.set("status", "[status]\nAll services running\n")
     cq.state.set("errors", "[errors]\n- OOM at 02:15\n")
@@ -186,7 +186,7 @@ def test_fallback_is_flagged_logged_and_counted(caplog):
 
 def test_fallback_with_empty_memory_has_its_own_kind():
     before = fallback_counts().get("no_section_present", 0)
-    result = DeepCQ(schema=MemorySchema(sections=["a"])).query("anything")
+    result = DeepCQ(schema=MemorySchema(sections=["a"], fallback_include_all=True)).query("anything")
     assert result.fallback_used
     assert fallback_counts()["no_section_present"] == before + 1
 

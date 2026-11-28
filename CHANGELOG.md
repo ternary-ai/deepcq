@@ -1,5 +1,180 @@
 # Changelog
 
+## 0.5.0 — 2026-11-28
+
+Some agents let the model manage its own context: it inspects what exists,
+loads what it needs and archives the rest (as in NVIDIA's "Letting Models
+Manage Their Own Context"). deepcq stays the read layer between memory and
+agent. This release gives such a model read-only tools and reports how it
+used them. Nothing here writes, edits, compacts or archives memory, and no
+model is called.
+
+**Precision is checked case by case.** A new regression test
+(`tests/test_precision_golden.py`) pins selection, scores and content across
+126 `query()` cases in 7 schema configurations and 36 `locate()` cases,
+against a snapshot taken from 0.4.1 before this release was built. Two
+changes below move it on purpose, and every moved case was reviewed:
+
+- No-match default: 13 cases now return nothing instead of all of memory.
+  No score changed.
+- Word families: 21 `query()` and 2 `locate()` cases changed, each by a
+  word matching another form of itself. No unrelated section or chunk
+  entered any result.
+
+### Changed (breaking)
+
+- **A question that matches nothing returns nothing.**
+  `MemorySchema.fallback_include_all` now defaults to `False`. Before, a
+  question no section matched returned all of memory unfiltered, the
+  opposite of retrieving only what matters. Now `query()` returns no
+  section content (pinned sections still apply). The result reports a
+  `no_match` gap, `gap_note()` says "Nothing in memory matched this
+  question.", the gap is logged at `INFO` and counted in `gap_counts()`, and
+  `section_map()` / `omitted_note()` list what memory holds, so an agent
+  can ask for a section by name. Set `fallback_include_all=True` to restore
+  the old behaviour. `locate()` and `PromptLibrary` already worked this way.
+- **Word families: a word matches other forms of itself.** "concentrated"
+  now matches "concentration", "position" matches "positions", and
+  "limits" matches "limit". Before, the stemmer kept them apart ("concentrat"
+  vs "concentra", "posi" vs "posit"). A query word with no direct match is
+  compared by `tokens.family_keys()` (`same_family(a, b)`), a fixed rule
+  set: plural and -ies/-ied, -ed/-ing, then -ion, -ence/-ance and -ate,
+  with minimum root lengths that keep short words apart ("state"/"station",
+  "section"/"sect") and a short exception list ("question" is not "quest",
+  "bearing" is not "bear").
+  - **Different words never merge.** A base word is never shortened by a
+    final -e, so "plan" and "plane", "cast" and "caste", "rat" and "rate",
+    "car" and "care" never match. Only an -ed/-ing form gets its dropped -e
+    back: "traded" matches "trade", "caring" matches "care" but not "car",
+    "planned" matches "plan" but not "plane". Measured on a 73,000-word
+    English dictionary: no pair of base words differing by a final -e
+    merges (a first draft merged 313, including plan/plane), and 97.6% of
+    -e verbs join all their forms (rate/rated/rating, trade/traded,
+    price/pricing, hedge/hedged). The remaining stray is a rare -ed form
+    of a 4-letter -e word matching the shorter word ("planed" ~ "plan").
+  - A family match counts like a direct one, and each is listed in
+  `ScoreExplanation.matched_families` as "token~memory word", so every
+  inclusion stays explained. Deterministic: no model, no embeddings.
+  `MemorySchema(word_families=False)` restores 0.4.1 matching. Scores
+  change only where a query word had no direct match before.
+  - In the regression set, "how concentrated is the portfolio?" now
+    reaches `decisions` ("trimmed AAPL … (concentration)"). With the
+    strict threshold, "what is our AAPL position?" now includes
+    `positions`, which it missed before.
+  - `calibrate()` counts a family match as a word match for
+    `lexical_misses`.
+  - No measurable speed cost: about 0.3 ms per query on the regression
+    memory either way.
+
+### Added
+
+- **Grep over memory: `search_memory()`.** The agent finds what a question
+  needs the way Claude Code finds code to edit: it searches, reads the
+  hits, searches again with other words, and loads what is relevant. The
+  model judges relevance and chooses the words; deepcq finds the lines,
+  deterministically.
+  - `terms=` uses deepcq's dynamic regex, built from the words given
+    (`build_search_pattern()`) and shown in the reply so the agent can
+    refine it. Each word matches other endings of itself ("concentrated"
+    finds "concentration", "Kündigungen" finds "Kündigung") within 7 extra
+    letters, so "limit" doesn't find "limitlessness". Figures and
+    identifiers match exactly, with the same rules as `query()` anchors,
+    quoted phrases match as a phrase, and terms in Chinese, Japanese or
+    Thai match as substrings. No language rules: it works in any language
+    memory is written in.
+  - `pattern=` takes the agent's own regex, case-insensitive. Empty,
+    over-long or nested-quantifier patterns are refused.
+  - Searches every tier: state sections (also undeclared headers, and a
+    second copy of a header as `name#2`), notes and reference entries,
+    cache entries (`cache:<key>`) and history turns (`history:<n>`). Hits
+    give the unit and a 1-based line, with optional context lines, capped
+    by `max_hits`; `total_hits` counts all of them.
+  - Never changes what `query()` selects or scores.
+- **`ContextTools(cq)`**: read-only tools for a model that manages its context.
+  - `context(query)` returns `query()`'s content unchanged, followed by a
+    note: the gap note, the sections and entries left out (with size and
+    description), and how to load one. Returned as `ToolContext` (`text`,
+    `content`, `note`, `result`, `net`). When nothing matches, the context
+    is the note alone: no memory, and the full list of what can be loaded.
+  - Tools: `list_sections()`, `search_memory(terms | pattern, whole_words,
+    context, section)`, `load_section(name, offset, limit)` (any unit a
+    search shows, whole or in part, with matching line numbers), and
+    `search_archive(query)` (`locate()` over a caller-supplied `archive`;
+    deepcq doesn't store it). The tool descriptions tell the model how to
+    search: words not sentences, other forms, synonyms, related terms,
+    memory's language, search again on a miss. `instructions()` gives a
+    matching system-prompt paragraph. A search reply names the regex that
+    ran, which hits are already in the context, and how many were cut. `specs(format="generic" | "anthropic" |
+    "openai")` gives the tool definitions. They hold no memory content and
+    stay the same while the schema does, so they cache well. `handle(name,
+    arguments)` dispatches a tool call.
+  - Fallback kinds, all logged and counted: an unknown section name
+    (`tool_miss`, and the reply lists what is stored), an unknown tool or
+    missing argument (`tool_bad_call`), and a note that cancels the
+    filtering saving (`no_net_saving`). A bad search pattern or a line
+    range outside a section is a `tool_bad_call`; a search with no hits is
+    logged. Per-instance activity is in `stats()`.
+  - `record_queries=True` keeps a `reload_log()` of `ReloadRecord`s (query,
+    included sections, sections reloaded after omission) for a review. It
+    holds query text, so it's off by default.
+- **Reload feedback.** `SectionUsage.reloaded_after_omit` and
+  `reloaded_while_included` count loads through `ContextTools`, once per
+  section per context. `HealthReport` lists both, most-reloaded first and
+  subject to `min_count`. Many reloads after omission point to a threshold
+  that is too strict or a missing description or keyword. Scoring never
+  adapts by itself.
+- **`plan_compaction(turns, query, keep_recent=4, max_relevant=4)`**
+  returns a `CompactionPlan`: the chat turns to keep verbatim (the recent
+  ones plus the most relevant older ones, found with `locate()`) and the
+  ones to drop. Relevant turns cut by `max_relevant` or `max_chars` are
+  listed in `relevant_dropped` and logged. Takes strings or `History`
+  turns. The agent summarises or archives the dropped turns; there is no
+  summariser callback.
+- **Context fingerprints.** `QueryResult.fingerprints` holds a short hash
+  per returned piece (included sections, then `cache`/`history`).
+  `result.changed_since(previous)` returns a `ContextChange` (added,
+  removed, changed, unchanged, common prefix length), so a harness can tell
+  whether a cached prompt prefix still holds. Content stays in schema
+  order and byte-identical for the same input; this is now tested.
+- **`QueryResult.net_saving(overhead_chars)`** returns a `NetSaving`
+  (saved, overhead, net, `regressed`). It is pure; `ContextTools.context()`
+  applies it to its own note and logs and counts regressions.
+- **`QueryResult.for_prompt()`**: `content` when memory was returned;
+  otherwise the gap note and the list of what memory holds, so the model
+  can tell "nothing matched" from "no memory". `ToolContextProvider`,
+  `LangChainMemoryAdapter` and the examples use it.
+- **Notes and reference entries by key.** `DeepCQ.get_section()` now also
+  finds `"client"` / `"notes:client"` and `"benchmark"` /
+  `"reference:benchmark"`, using exact keys (case-insensitive) after every
+  header lookup has failed, so names that matched before still match the
+  same text. `DeepCQ.entry_names()` lists them; `ReferenceData.keys()` is new.
+- **`benchmarks/real_model.py`** measures the agent path with a real
+  model (Claude via the `anthropic` SDK, not a deepcq dependency): five
+  modes (full memory, first selection, first selection + tools, stricter
+  first selection + tools, tools only) over 21 questions in English,
+  German and Chinese, on a memory with unrelated sections that share
+  words with the questions. Records correctness against gold facts, items
+  seen, tokens, tool calls, turns, give-ups and errors. `--estimate` costs
+  nothing; a billed run needs `--yes`. Tested with a scripted fake client.
+- **`benchmarks/context_modes.py`** compares the characters sent and the
+  item precision and recall for full memory, `query()`, and `query()` with
+  the tools, using an oracle reloader. On its 17 maintainer-labelled
+  questions: full 677 chars / 0.12 / 1.00; `query()` 122 / 0.74 / 0.85;
+  with tools 462 / 0.83 / 1.00, using 4 loads (the note's pointer to
+  `search_memory` adds about 74 characters per call). (With the old include-all
+  default, `query()` scored 195 / 0.70 / 0.91: the extra recall came from
+  returning all of memory for a question no section matched. Word
+  families add `decisions` to "how concentrated…", which these labels
+  don't count as needed.) The note costs about 35
+  characters per stored item plus that pointer, which outweighs the saving on this
+  677-character memory. It's an illustration of the mechanism, not the
+  public benchmark, and it doesn't measure a real model.
+
+### Changed
+
+- The ternary `ToolContextProvider.get_section()` now logs and counts an
+  unknown name as `tool_miss` (the reply is unchanged).
+
 ## 0.4.1 — 2026-11-13
 
 ### Changed

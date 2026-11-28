@@ -39,8 +39,10 @@ class ToolContextProvider:
         self._cq = cq
 
     def get_context(self, query: str) -> str:
-        """Return filtered memory content relevant to the query."""
-        return self._cq.query(query).content
+        """Return filtered memory content relevant to the query; when none
+        was returned, a note saying so and what memory holds
+        (QueryResult.for_prompt())."""
+        return self._cq.query(query).for_prompt()
 
     def get_context_with_note(self, query: str, reload_tool: str = "get_section") -> str:
         """
@@ -58,6 +60,9 @@ class ToolContextProvider:
         text = self._cq.get_section(name)
         if text is not None:
             return text
+        total = self._cq._count_fallback("tool_miss")
+        logger.warning("deepcq: get_section asked for a section memory doesn't hold "
+                       "(process total tool_miss: %d)", total)
         names = [s for s in self._cq.schema.sections]
         return f"No section named {name!r}. Sections: {', '.join(names)}"
 
@@ -156,7 +161,7 @@ class LangChainMemoryAdapter:
         """
         query = inputs.get("input") or inputs.get("human_input") or ""
         if query:
-            return {self.memory_key: self._cq.query(query).content}
+            return {self.memory_key: self._cq.query(query).for_prompt()}
         total = self._cq._count_fallback("no_query")
         logger.warning(
             "deepcq: load_memory_variables got no input; returning the full history "

@@ -1,4 +1,5 @@
 from __future__ import annotations
+import os
 from dataclasses import dataclass, field
 
 
@@ -22,6 +23,10 @@ class ScoreExplanation:
     # Sectioned tiers (state / notes / reference) holding more than one
     # line-start copy of this section; only the first copy is used.
     duplicate_tiers: list[str] = field(default_factory=list)
+    # Query tokens that matched only through their word family, as
+    # "token~memory word" ("concentrated~concentration"); they count in
+    # the score like matched_tokens.
+    matched_families: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -42,6 +47,27 @@ class MemoryGap:
     kind: str                                          # "absent_section" | "unmatched_anchor" | "no_match"
     sections: list[str] = field(default_factory=list)  # absent_section: the sections asked for
     anchors: list[str] = field(default_factory=list)   # unmatched_anchor: figures/identifiers found nowhere
+
+
+@dataclass
+class ContextChange:
+    """QueryResult.changed_since(): keys are fingerprint keys (section
+    names, "cache", "history")."""
+    added: list[str]
+    removed: list[str]
+    changed: list[str]
+    unchanged: list[str]
+    common_prefix_chars: int
+
+
+@dataclass
+class NetSaving:
+    """QueryResult.net_saving(): saved_chars = original - filtered;
+    regressed when the overhead cancels the saving (net_chars <= 0)."""
+    saved_chars: int
+    overhead_chars: int
+    net_chars: int
+    regressed: bool
 
 
 @dataclass
@@ -84,6 +110,50 @@ class QueryResult:
     # Section headers found in the state tier whose name isn't in the schema —
     # query() can never return their content.
     unknown_sections: list[str] = field(default_factory=list)
+    # Piece of `content` -> short content hash, in content order: included
+    # sections (schema order), then the "cache"/"history" tiers when returned.
+    fingerprints: dict[str, str] = field(default_factory=dict)
+
+    def changed_since(self, previous: "QueryResult") -> "ContextChange":
+        """What differs between `previous.content` and this result's, piece
+        by piece, plus the length of their common prefix — so a harness can
+        tell whether a cached prompt prefix still holds."""
+        old, new = previous.fingerprints, self.fingerprints
+        return ContextChange(
+            added=[k for k in new if k not in old],
+            removed=[k for k in old if k not in new],
+            changed=[k for k in new if k in old and new[k] != old[k]],
+            unchanged=[k for k in new if k in old and new[k] == old[k]],
+            common_prefix_chars=len(os.path.commonprefix([previous.content, self.content])),
+        )
+
+    def net_saving(self, overhead_chars: int) -> "NetSaving":
+        """Whether filtering still saves space once the caller's additions
+        (notes, maps, tool text: `overhead_chars`) are counted. Pure: it
+        logs and counts nothing; ContextTools.context() does both."""
+        if overhead_chars < 0:
+            raise ValueError("overhead_chars must be >= 0")
+        saved = self.metrics.original_chars - self.metrics.filtered_chars
+        return NetSaving(
+            saved_chars=saved,
+            overhead_chars=overhead_chars,
+            net_chars=saved - overhead_chars,
+            regressed=self.metrics.original_chars > 0 and saved - overhead_chars <= 0,
+        )
+
+    def for_prompt(self) -> str:
+        """
+        What to give the model: `content` when the result returned memory.
+        When it returned none (nothing matched, or only absent sections),
+        the gap note and the list of what memory holds instead, so the model
+        can tell "nothing matched" from "there is no memory" and ask for a
+        section by name. Use this instead of `content` wherever the model
+        only sees one string.
+        """
+        if self.content:
+            return self.content
+        parts = [p for p in (self.gap_note(), self.section_map(only_omitted=True)) if p]
+        return "\n".join(parts)
 
     def omitted_note(self, reload_hint: str | None = None) -> str:
         """

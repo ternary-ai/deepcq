@@ -34,7 +34,7 @@ def main() -> None:
 
     cq = build_cq()
     user_message = "What should I tell the team about launch risk?"
-    memory_context = cq.query(user_message).content
+    memory_context = cq.query(user_message).for_prompt()
 
     assistant = Assistant(
         llm={"model": "qwen-max"},

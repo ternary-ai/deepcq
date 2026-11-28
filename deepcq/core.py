@@ -1,6 +1,7 @@
 """DeepCQ — main orchestrator."""
 from __future__ import annotations
 
+import hashlib
 import logging
 import time
 from collections import Counter
@@ -72,6 +73,10 @@ def gap_counts() -> dict[str, int]:
 def reset_gap_counts() -> None:
     """Zero the gap_counts() totals."""
     _GAP_COUNTS.clear()
+
+
+def _fingerprint(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
 def _excerpt(query: str) -> str:
@@ -378,6 +383,14 @@ class DeepCQ:
             )
 
         included = [sec for sec in schema.sections if sec in kept]
+        # Hash of each piece of returned content, in content order, so a
+        # harness can see what changed between calls (QueryResult.changed_since).
+        if fallback_used and (budget is None or original_chars <= budget):
+            fp_tiers = [t for t in _FREE_TEXT_TIERS if tier_texts[t]]
+        else:
+            fp_tiers = [t for t in _FREE_TEXT_TIERS if t in kept_tiers]
+        fingerprints = {sec: _fingerprint("\n".join(pieces[sec])) for sec in included}
+        fingerprints.update({t: _fingerprint(tier_texts[t].strip()) for t in fp_tiers})
         excluded = [] if fallback_used else [
             sec for sec in present if sec not in scored and sec not in pinned
         ]
@@ -472,6 +485,7 @@ class DeepCQ:
             gaps=gaps,
             sections_pinned=[] if fallback_used else [sec for sec in pinned if sec in kept],
             unknown_sections=unknown,
+            fingerprints=fingerprints,
         )
 
     def get_section(self, name: str, prefix: bool = True) -> str | None:
@@ -488,7 +502,42 @@ class DeepCQ:
             found = split_sections(tier.as_text(), self.schema).find(name, prefix=prefix)
             if found:
                 return found.text
+        return self._get_entry(name)
+
+    def _get_entry(self, name: str) -> str | None:
+        """A notes or reference entry by key, as that tier renders it:
+        "client" or "notes:client" -> "[notes:client]" plus its entries;
+        "benchmark" or "reference:benchmark" -> "[reference]\nbenchmark: ...".
+        Exact keys only (case-insensitive), tried after every header lookup
+        failed, so a name that matched a header before still does."""
+        wanted = name.strip().lower()
+        tier_hint = None
+        if ":" in wanted:
+            tier_hint, wanted = (part.strip() for part in wanted.split(":", 1))
+        if tier_hint in (None, "notes"):
+            for key in self.notes.keys():
+                if key.lower() == wanted:
+                    return "\n".join([f"[notes:{key}]", *self.notes.get(key)])
+        if tier_hint in (None, "reference"):
+            for key in self.reference.keys():
+                if key.lower() == wanted:
+                    return f"[reference]\n{key}: {self.reference.get(key)}"
         return None
+
+    def entry_names(self) -> list[str]:
+        """Addressable notes and reference entries, as get_section() accepts
+        them: "notes:<key>" then "reference:<key>", in insertion order."""
+        return [f"notes:{k}" for k in self.notes.keys()] + [f"reference:{k}" for k in self.reference.keys()]
+
+    def _note_reload(self, section: str, after_omission: bool) -> None:
+        """Count that the agent loaded a declared section through a tool:
+        after the last context omitted it, or while it was already
+        included. Counts only, like the other usage counters."""
+        if self.track_usage and section in self._usage:
+            if after_omission:
+                self._usage[section].reloaded_after_omit += 1
+            else:
+                self._usage[section].reloaded_while_included += 1
 
     # -- usage and health ----------------------------------------------------------
 
@@ -561,6 +610,17 @@ class DeepCQ:
                     report.requested_but_absent[sec] = count
                 else:
                     withheld += 1
+            for attr, target in (
+                ("reloaded_after_omit", report.reloaded_after_omit),
+                ("reloaded_while_included", report.reloaded_while_included),
+            ):
+                counts = [(sec, getattr(u, attr)) for sec, u in self._usage.items() if getattr(u, attr)]
+                counts.sort(key=lambda item: (-item[1], position[item[0]]))
+                for sec, count in counts:
+                    if count >= min_count:
+                        target[sec] = count
+                    else:
+                        withheld += 1
             for source, target in ((self._fallbacks, report.fallbacks), (self._gaps, report.gaps)):
                 for kind in sorted(source):
                     if source[kind] >= min_count:
@@ -576,7 +636,7 @@ class DeepCQ:
                 report.skipped.append(f"{withheld} count(s) below min_count={min_count} withheld")
         else:
             report.skipped.append(
-                "never/always included, never present, requested but absent, fallbacks, gaps: "
+                "never/always included, never present, requested but absent, reloads, fallbacks, gaps: "
                 "usage tracking is off"
             )
 

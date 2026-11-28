@@ -2,7 +2,7 @@
 from __future__ import annotations
 from typing import Mapping
 from .schema import MemorySchema
-from .tokens import tokenize
+from .tokens import family_keys, tokenize
 from .anchors import anchor_in, extract_literal_anchors
 from .phrases import extract_phrases
 from .result import ScoreExplanation
@@ -126,16 +126,33 @@ def score_sections_detailed(
             sources.append((tier_name, tier_weights.get(tier_name, 1.0), tier_vocab, [matched_text]))
 
         matched_tokens: list[str] = []
+        matched_families: list[str] = []
         contributions: dict[str, float] = {}
         total = 0.0
+        families: list[dict[str, str]] | None = None
         for token in query_tokens:
             best: tuple[str, float] | None = None
+            via_family = False
             for name, weight, vocab, _ in sources:
                 if token in vocab and (best is None or weight > best[1]):
                     best = (name, weight)
+            if best is None and schema.word_families:
+                # No direct match: another form of the same word counts.
+                if families is None:
+                    families = [_family_index(vocab) for _, _, vocab, _ in sources]
+                keys = sorted(family_keys(token))
+                via = ""
+                for (name, weight, _, _), index in zip(sources, families):
+                    hit = next((index[k] for k in keys if k in index), None)
+                    if hit is not None and (best is None or weight > best[1]):
+                        best, via = (name, weight), hit
+                if best is not None:
+                    via_family = True
+                    matched_families.append(f"{token}~{via}")
             if best is None:
                 continue
-            matched_tokens.append(token)
+            if not via_family:
+                matched_tokens.append(token)
             contribution = min(1.0, best[1])
             total += contribution
             contributions[best[0]] = contributions.get(best[0], 0.0) + contribution
@@ -182,6 +199,7 @@ def score_sections_detailed(
         if not present:
             absent_score, score = score, 0.0
             matched_tokens, matched_anchors, matched_phrases = [], [], []
+            matched_families = []
             literal_hit, tier_contributions = False, {}
 
         explanations[section] = ScoreExplanation(
@@ -194,9 +212,21 @@ def score_sections_detailed(
             present=present,
             absent_score=absent_score,
             duplicate_tiers=duplicate_tiers,
+            matched_families=matched_families,
         )
 
     return explanations
+
+
+def _family_index(vocab: set[str]) -> dict[str, str]:
+    """Family key -> one vocab word having that key: the longest, then
+    alphabetical, so the explanation names a whole word rather than a stem
+    and stays deterministic."""
+    index: dict[str, str] = {}
+    for word in sorted(vocab, key=lambda w: (-len(w), w)):
+        for key in family_keys(word):
+            index.setdefault(key, word)
+    return index
 
 
 def score_sections(

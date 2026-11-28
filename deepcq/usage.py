@@ -21,6 +21,9 @@ class SectionUsage:
     absent: int = 0            # queries run while the section was absent
     requested_absent: int = 0  # absent, but the query matched its name/keywords/description
     literal_hits: int = 0      # included, with an exact-figure/identifier anchor hit
+    # Loaded by the agent through ContextTools.load_section():
+    reloaded_after_omit: int = 0      # the last context had left it out (filter too strict?)
+    reloaded_while_included: int = 0  # it was already in the last context
 
 
 @dataclass
@@ -43,6 +46,9 @@ class HealthReport:
     duplicates: dict[str, list[str]] = field(default_factory=dict)
     never_present: list[str] = field(default_factory=list)
     requested_but_absent: dict[str, int] = field(default_factory=dict)  # most-requested first
+    # section -> reload count, most-reloaded first (see SectionUsage)
+    reloaded_after_omit: dict[str, int] = field(default_factory=dict)
+    reloaded_while_included: dict[str, int] = field(default_factory=dict)
     fallbacks: dict[str, int] = field(default_factory=dict)
     gaps: dict[str, int] = field(default_factory=dict)
     skipped: list[str] = field(default_factory=list)              # checks not run, and why
@@ -65,6 +71,10 @@ class HealthReport:
             lines.append(f"never present: {', '.join(self.never_present)}")
         for name, count in self.requested_but_absent.items():
             lines.append(f"requested but absent: {name} ({count}x)")
+        for name, count in self.reloaded_after_omit.items():
+            lines.append(f"reloaded after omission (threshold too strict or vocabulary missing?): {name} ({count}x)")
+        for name, count in self.reloaded_while_included.items():
+            lines.append(f"reloaded while included (context too long or section unclear?): {name} ({count}x)")
         for kind, count in self.fallbacks.items():
             lines.append(f"fallback {kind}: {count}")
         for kind, count in self.gaps.items():

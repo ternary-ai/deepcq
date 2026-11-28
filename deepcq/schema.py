@@ -55,8 +55,11 @@ class MemorySchema:
         Minimum score (0.0–1.0) for a section to be included.
 
     fallback_include_all:
-        When True (default), return all content unfiltered if no section
-        scores above the threshold. Prevents silent data loss.
+        False (default): when no section scores above the threshold, return
+        no section content. The result reports a "no_match" gap (logged and
+        counted), so the agent knows nothing matched. True: return all of
+        memory unfiltered instead (0.5.0 and earlier); logged and counted
+        as a fallback.
 
     anchor_patterns:
         Optional override for the regex patterns used to extract literal
@@ -97,6 +100,14 @@ class MemorySchema:
         at `schema_weight`, like the name and keywords — fixed schema text,
         so scoring stays deterministic. Empty (default) changes nothing.
 
+    word_families:
+        True (default): a query word also matches other forms of the same
+        word in memory ("concentrated" matches "concentration"), using the
+        fixed rules of tokens.family_keys(); different words such as
+        "plan" and "plane" never match. Listed per section in
+        ScoreExplanation.matched_families. False: only exact words and
+        their stems match (0.5.0 and earlier).
+
     max_chars:
         Context budget for query(), in characters of returned content
         (separators included). Highest-scoring sections are kept first; a
@@ -109,7 +120,7 @@ class MemorySchema:
     keywords: dict[str, list[str]] = field(default_factory=dict)
     section_header_format: str = "[{name}]"
     confidence_threshold: float = 0.3
-    fallback_include_all: bool = True
+    fallback_include_all: bool = False
     anchor_patterns: Sequence[re.Pattern[str]] | None = None
     vocabulary: SynonymMap | None = None
     phrase_sizes: tuple[int, ...] = ()
@@ -118,6 +129,7 @@ class MemorySchema:
     schema_weight: float = 1.0
     descriptions: dict[str, str] = field(default_factory=dict)
     score_descriptions: bool = True
+    word_families: bool = True
     max_chars: int | None = DEFAULT_MAX_CHARS
     pinned: Sequence[str] = ()
 

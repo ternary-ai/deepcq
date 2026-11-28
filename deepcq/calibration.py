@@ -118,7 +118,7 @@ def calibrate(
         for section in sorted(example.expected_sections, key=list(cq.schema.sections).index):
             expected_total += 1
             exp = result.explanations[section]
-            if not exp.matched_tokens and not exp.matched_phrases and not exp.literal_hit:
+            if not (exp.matched_tokens or exp.matched_families or exp.matched_phrases or exp.literal_hit):
                 misses.append((i, section))
 
     stats: list[ThresholdStats] = []

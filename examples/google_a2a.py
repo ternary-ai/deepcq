@@ -30,7 +30,7 @@ def handle_a2a_task(task: dict[str, str]) -> dict[str, str]:
 
     cq = build_cq()
     user_message = task["message"]
-    memory_context = cq.query(user_message).content
+    memory_context = cq.query(user_message).for_prompt()
 
     return {
         "task_id": task["task_id"],

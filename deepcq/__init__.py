@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from importlib import import_module
 
-__version__ = "0.4.1"
+__version__ = "0.5.0"
 
 _EXPORTS = {
     "DeepCQ": ("deepcq.core", "DeepCQ"),
@@ -40,6 +40,17 @@ _EXPORTS = {
     "SectionUsage": ("deepcq.usage", "SectionUsage"),
     "UsageStats": ("deepcq.usage", "UsageStats"),
     "HealthReport": ("deepcq.usage", "HealthReport"),
+    "ContextChange": ("deepcq.result", "ContextChange"),
+    "NetSaving": ("deepcq.result", "NetSaving"),
+    "ContextTools": ("deepcq.tools", "ContextTools"),
+    "ToolContext": ("deepcq.tools", "ToolContext"),
+    "ReloadRecord": ("deepcq.tools", "ReloadRecord"),
+    "CompactionPlan": ("deepcq.compaction", "CompactionPlan"),
+    "plan_compaction": ("deepcq.compaction", "plan_compaction"),
+    "search_memory": ("deepcq.search", "search_memory"),
+    "build_search_pattern": ("deepcq.search", "build_search_pattern"),
+    "SearchHit": ("deepcq.search", "SearchHit"),
+    "SearchResult": ("deepcq.search", "SearchResult"),
 }
 
 __all__ = [
@@ -53,6 +64,9 @@ __all__ = [
     "Section", "SectionSplit", "split_sections",
     "fallback_counts", "reset_fallback_counts", "gap_counts", "reset_gap_counts",
     "SectionInfo", "MemoryGap", "SectionUsage", "UsageStats", "HealthReport",
+    "ContextChange", "NetSaving", "ContextTools", "ToolContext", "ReloadRecord",
+    "CompactionPlan", "plan_compaction",
+    "search_memory", "build_search_pattern", "SearchHit", "SearchResult",
 ]
 
 

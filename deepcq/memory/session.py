@@ -29,6 +29,10 @@ class SessionCache(VocabCache):
     def get(self, key: str) -> str | None:
         return self._entries.get(key)
 
+    def items(self) -> list[tuple[str, str]]:
+        """(key, value) pairs, oldest first."""
+        return [(k, self._entries[k]) for k in self._order]
+
     def as_text(self) -> str:
         if not self._entries:
             return ""

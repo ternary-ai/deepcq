@@ -1,6 +1,7 @@
 """Query tokenizer and suffix-strip stemmer. No external dependencies."""
 from __future__ import annotations
 import re
+from functools import lru_cache
 
 _STOPWORDS = frozenset({
     "a", "an", "the", "and", "or", "but", "in", "on", "at", "to", "for",
@@ -63,6 +64,88 @@ def stem(token: str) -> str:
                 root = _dedouble(root)
             return root
     return token
+
+
+# Words the family rules would merge with an unrelated word: kept whole.
+_FAMILY_EXCEPTIONS = frozenset({
+    "question", "questions", "conference", "conferences", "bearing", "bearings",
+})
+_NO_DEDOUBLE = frozenset("lsz")
+
+
+def _cut(word: str, suffix: str, min_root: int) -> str | None:
+    if word.endswith(suffix) and len(word) - len(suffix) >= min_root:
+        return word[: len(word) - len(suffix)]
+    return None
+
+
+def _derive(word: str) -> str:
+    """Strip one derivational suffix of each kind, keeping a root of at
+    least 5 letters: -ion, then -ence/-ance, then -ate/-at."""
+    root = _cut(word, "ion", 5)
+    if root:
+        word = root
+    for group in (("ence", "ance", "enc", "anc"), ("ate", "at")):
+        for suffix in group:
+            root = _cut(word, suffix, 5)
+            if root:
+                word = root
+                break
+    return word
+
+
+@lru_cache(maxsize=65536)
+def family_keys(token: str) -> frozenset[str]:
+    """
+    The word-family keys of a token. Two words are forms of one word when
+    their keys overlap: "concentrated", "concentrate", "concentrating" and
+    "concentration" all have the key "concentr". Separate from stem(),
+    which scoring keeps using for direct matches; families only add matches
+    (see intent.py).
+
+    A base word is never shortened by a final -e, so two different words
+    such as "plan" and "plane", "cast" and "caste" or "rat" and "rate" never
+    share a key. Only an -ed/-ing form, whose -e was dropped by spelling,
+    gets the -e back as a candidate:
+
+      - root of 4+ letters: both readings ("traded" -> trad, trade); a
+        doubled final consonant means no -e ("planned" -> plan only)
+      - root of 3 letters: a consonant-vowel-consonant root without
+        doubling must have had an -e ("rated" -> rate, "caring" -> care),
+        since a short word without one doubles ("barred" -> bar); any
+        other root is the word itself ("added" -> add, "asked" -> ask)
+
+    Before that: -ies/-ied -> y, and a plural -s (not -ss/-us/-is). After
+    it: -ion, -ence/-ance, -ate (root of at least 5 letters, so "state" and
+    "station" or "section" and "sect" stay apart). A few listed words are
+    kept whole ("question" is not "quest", "bearing" is not "bear").
+    """
+    w = token
+    if w in _FAMILY_EXCEPTIONS or not w.isalpha():
+        return frozenset({w})
+    for suffix in ("ies", "ied"):
+        root = _cut(w, suffix, 3)
+        if root:
+            return frozenset({_derive(root + "y")})
+    if w.endswith("s") and not w.endswith(("ss", "us", "is")) and len(w) - 1 >= 4:
+        w = w[:-1]
+    for suffix in ("ing", "ed"):
+        root = _cut(w, suffix, 3)
+        if not root:
+            continue
+        if len(root) == 3:
+            cvc = (root[0] not in _VOWELS and root[1] in _VOWELS
+                   and root[2] not in _VOWELS and root[2] not in "wxy")
+            return frozenset({root + "e" if cvc else root})
+        if root[-1] == root[-2] and root[-1] not in _VOWELS and root[-1] not in _NO_DEDOUBLE:
+            return frozenset({_derive(root[:-1])})
+        return frozenset({_derive(root), _derive(root + "e")})
+    return frozenset({_derive(w)})
+
+
+def same_family(a: str, b: str) -> bool:
+    """True when `a` and `b` are forms of one word (family_keys overlap)."""
+    return bool(family_keys(a) & family_keys(b))
 
 
 def tokenize(text: str, include_stems: bool = True) -> list[str]:
