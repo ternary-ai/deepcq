@@ -40,7 +40,16 @@ def test_content_pattern_populated(cq):
     assert "cpu" in result.content_pattern.lower()
 
 
-def test_fallback_returns_all_when_no_match(cq):
+def test_no_match_returns_nothing_by_default(cq):
+    result = cq.query("xyzzy flurble")
+    assert result.content == "" and result.sections_included == []
+    assert not result.fallback_used
+    assert [g.kind for g in result.gaps] == ["no_match"]
+    assert result.sections_excluded == list(cq.schema.sections)
+
+
+def test_fallback_returns_all_when_no_match_if_opted_in(cq):
+    cq.schema = MemorySchema(sections=list(cq.schema.sections), fallback_include_all=True)
     result = cq.query("xyzzy flurble")
     assert result.sections_included == list(cq.schema.sections)
     assert result.metrics.reduction_pct == 0.0

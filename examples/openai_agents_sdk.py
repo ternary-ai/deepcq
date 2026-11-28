@@ -34,7 +34,7 @@ def main() -> None:
 
     cq = build_cq()
     user_message = "Why is the service under pressure?"
-    memory_context = cq.query(user_message).content
+    memory_context = cq.query(user_message).for_prompt()
 
     agent = Agent(
         name="deepcq-ops-assistant",

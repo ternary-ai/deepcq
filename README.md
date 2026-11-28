@@ -114,6 +114,19 @@ surviving token is paired with a suffix-stripped stem (`spikes` → `spike`,
 `running` → `run`). No external NLP dependency — it's a small suffix-rule
 table plus a doubled-consonant cleanup (`running` → `runn` → `run`).
 
+**Word families (0.5.0).** A query word that matches nothing directly is
+also compared by its word family (`tokens.family_keys()`), so
+"concentrated" matches "concentration", "position" matches "positions",
+"rated" matches "rate" and "limits" matches "limit". The rules are fixed:
+plural, -ed/-ing, then -ion, -ence/-ance and -ate, with minimum root
+lengths that keep short words apart ("state" is not "station") and a short
+exception list. Different words never merge: a base word is never
+shortened by a final -e, so "plan" and "plane" or "rat" and "rate" never
+match, and "caring" matches "care" but not "car".
+Family matches count like direct ones and are listed in
+`ScoreExplanation.matched_families` ("concentrated~concentration").
+`MemorySchema(word_families=False)` turns them off.
+
 ### 3. Scoring sections (`intent.py`)
 
 For each section in the schema, deepcq builds a vocabulary from:
@@ -129,7 +142,7 @@ vocabulary. Sections scoring at or above `schema.confidence_threshold`
 `0.0` (`ScoreExplanation.present` is `False`) and is listed in
 `sections_absent` — name/keyword matches alone never include it. A query
 that matches only such absent sections returns no section content (it asks
-about data memory doesn't hold) rather than triggering the include-all
+about data memory doesn't hold), even with the opt-in include-all
 fallback; this is logged and counted as `absent_only`.
 
 Literal anchors from the query (quoted phrases, numbers, percentages,
@@ -256,7 +269,7 @@ class QueryResult:
     sections_pinned: list[str]        # included below threshold via MemorySchema.pinned
     sections_absent: list[str]        # in the schema, but in no tier
     unknown_sections: list[str]       # headers in state that the schema doesn't declare
-    fallback_used: bool               # see "Fallback safety"
+    fallback_used: bool               # see "When nothing matches"
     fallback_reason: str | None
     sections: dict[str, SectionInfo]  # per section: status, score, chars, description
     sections_over_budget: list[str]   # passed the threshold, cut by max_chars
@@ -353,30 +366,59 @@ names of undeclared headers found in memory (which are always listed in
 
 ### With model-managed context (0.5.0)
 
-Some agents let the model manage its own context: it inspects what exists,
-loads what it needs and archives the rest. deepcq stays the read layer
-underneath. It decides what the agent needs for this question; the agent
-and its model decide what to keep. `ContextTools` gives the model read-only
-tools for that, and reports how it used them. Nothing in it writes, edits,
-compacts or archives memory, and no model is called.
+The agent should find the memory a question needs the way Claude Code
+finds the code to edit: start from a first selection, see what else
+exists, grep for a few words, read what is relevant, and judge relevance
+itself. deepcq supplies those tools, read-only and deterministic; the
+model chooses what to search for (synonyms, word stems, related terms, in
+any language) and what to load. Nothing writes, edits, compacts or
+archives memory, and no model is called inside deepcq.
 
 ```python
 from deepcq import ContextTools
 
 tools = ContextTools(cq, archive=lambda: archived_turns)  # archive is optional
-ctx = tools.context("why did we trim AAPL?")
-prompt = f"Memory:\n{ctx.text}"          # content, gaps, and what was left out
-tool_defs = tools.specs("anthropic")       # or "openai", "generic"
-reply = tools.handle(call.name, call.input)  # list_sections / load_section / search_archive
+ctx = tools.context("how concentrated is the portfolio?")
+system = f"{tools.instructions()}\n\nMemory:\n{ctx.text}"
+tool_defs = tools.specs("anthropic")         # or "openai", "generic"
+reply = tools.handle(call.name, call.input)  # see the tools below
 ```
+
+| Tool | Like | Does |
+|---|---|---|
+| `list_sections` | a file tree | what memory holds: sections and entries, size, description, whether in context |
+| `search_memory` | grep | the lines that mention something, as `name, line N: text` |
+| `load_section` | reading a file | one section or entry, whole or `offset`/`limit` lines |
+| `search_archive` | | `locate()` over an archive you pass in (optional) |
+
+`search_memory(terms=...)` uses deepcq's dynamic regex: the pattern is
+built from the words given (`build_search_pattern()`, shown in the reply so
+the agent can refine it).
+
+- Each word matches other endings of itself: "concentrated" finds
+  "concentration", "Kündigungen" finds "Kündigung", "Zins" finds "Zinsen".
+- Figures and identifiers match exactly, with the same rules as query()
+  ("10" never matches "100" or "10-K"), and quoted phrases match as a phrase.
+- Terms in Chinese, Japanese or Thai, written without spaces, match as
+  substrings. No language rules are involved, so it works in any language.
+- `whole_words=True` matches exact words only ("plan" then doesn't find
+  "plane"). `pattern=` takes the agent's own regex instead, e.g.
+  `kündigung\w*` for compounds.
+- Every tier is searched, including undeclared headers, notes and
+  reference entries, the cache and history turns. Hit line numbers match
+  `load_section(name, offset, limit)`.
+
+For "how concentrated is the portfolio?" the first selection finds no
+section about weights. A search for "weight limit book" finds `positions`
+("AAPL 40% of book") and `risk` ("Position limit 40% per name"), and the
+agent loads those.
 
 - `context()` returns query()'s content unchanged, followed by a note: the
   gap note, the sections and `notes:`/`reference:` entries left out (with
-  size and description), and how to load one. When nothing matches, it
-  puts that list in the context instead of all of memory (logged and
-  counted as `fallback_map_only`; `unfiltered_fallback=True` keeps
-  query()'s behaviour). When the note cancels the saving, `ctx.net` says
-  so and it is counted as `no_net_saving`.
+  size and description), and how to load one. When nothing matches, the
+  context holds only that note: no memory, and the full list of what the
+  model can load. When the note cancels the saving, `ctx.net` says so and
+  it is counted as `no_net_saving`.
 - Tool definitions hold no memory content and stay the same while the
   schema does, so they cache well. An unknown section is answered with
   what is stored and counted as `tool_miss`; a bad call as `tool_bad_call`.
@@ -397,6 +439,12 @@ reply = tools.handle(call.name, call.input)  # list_sections / load_section / se
 
 `python -m benchmarks.context_modes` compares full memory, query() and
 query() with the tools (using an oracle reloader) on a small fixed set.
+`python -m benchmarks.real_model` measures the same with a real model
+(Claude, through the `anthropic` SDK, which deepcq itself doesn't need):
+full memory, first selection only, first selection plus tools, a stricter
+first selection plus tools, and tools only, over 21 questions in English,
+German and Chinese. `--estimate` prints the cost without calling the API;
+a run needs `--yes`.
 
 ### Measuring what word matching misses
 
@@ -404,21 +452,25 @@ query() with the tools (using an oracle reloader) on a small fixed set.
 no word, phrase or figure with the question. No threshold can reach those,
 so the fix is a description or keywords, not tuning.
 
-### Fallback safety
+### When nothing matches
 
-If no section clears the confidence threshold and
-`schema.fallback_include_all` is `True` (the default), `query()` returns the
-full unfiltered text instead of nothing — this prevents a vague query from
-silently discarding memory the agent might actually need. The context
-budget, when set, still applies: if all of memory is larger than `max_chars`, the
-fallback returns the highest-scoring sections that fit and says so in
-`fallback_reason`.
+If no section clears the confidence threshold, `query()` returns no section
+content. That is deepcq's point: retrieve only what matters, and nothing
+when nothing does. It is not silent: the result reports a `no_match` gap,
+`gap_note()` says "Nothing in memory matched this question.", the gap is
+logged at `INFO` and counted in `deepcq.gap_counts()`, and the section map
+still lists what memory holds, so an agent can ask for a section by name.
 
-The fallback is never silent: the result has `fallback_used=True` and a
-`fallback_reason`, a warning is logged on the `"deepcq"` logger, and
-`deepcq.fallback_counts()` returns per-kind totals (`no_section_scored`,
-`no_section_present`, plus `absent_only`, `budget_cut`,
-`duplicate_section`, and from `ContextTools` `fallback_map_only`,
+`MemorySchema(fallback_include_all=True)` restores the include-everything
+fallback of 0.4.1 and earlier: `query()` then returns all of memory
+unfiltered (within `max_chars`, highest scores first, said in
+`fallback_reason`).
+
+When opted in, the fallback is never silent: the result has
+`fallback_used=True` and a `fallback_reason`, a warning is logged on the
+`"deepcq"` logger, and `deepcq.fallback_counts()` returns per-kind totals
+(`no_section_scored`, `no_section_present`, plus `absent_only`,
+`budget_cut`, `duplicate_section`, and from `ContextTools`
 `no_net_saving`, `tool_miss` and `tool_bad_call` — see above) since process start or the last
 `deepcq.reset_fallback_counts()`. Check them before trusting a reduction
 number.
@@ -438,6 +490,7 @@ deepcq/
 │   ├── decay.py                 # Recency + decay functions
 │   ├── usage.py                 # usage counters + health report
 │   ├── tools.py                 # ContextTools: read-only tools for model-managed context
+│   ├── search.py                # search_memory(): grep over memory with the dynamic regex
 │   ├── compaction.py            # plan_compaction(): which chat turns to keep verbatim
 │   ├── vocabulary.py            # SynonymMap, load_pack()
 │   ├── vocab_packs/             # built-in synonym packs (finance.json)

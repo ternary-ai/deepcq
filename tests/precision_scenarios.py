@@ -4,8 +4,14 @@
 selected: included / excluded / over-budget sections, every score, a hash
 of the returned content, gaps and the fallback flag; for locate(), the
 returned chunk indices and scores. tests/golden/precision.json holds the
-snapshot taken from 0.4.1 before 0.5.0 was built; test_precision_golden.py
-fails if any later change moves a single selection or score.
+snapshot taken from 0.4.1 before 0.5.0 was built, updated once in 0.5.0 for
+the no-match default (fallback_include_all=False): the 13 no-match cases
+now return nothing instead of all memory (only pinned sections), with
+every score unchanged; and again for word families (MemorySchema.
+word_families): 21 query() and 2 locate() cases changed, all by a word
+matching another form of itself ("concentrated"/"concentration",
+"position"/"positions", "limits"/"limit"). test_precision_golden.py fails
+if any later change moves a single selection or score.
 
 Regenerate only when a scoring change is intended:
     python -m tests.precision_scenarios > tests/golden/precision.json

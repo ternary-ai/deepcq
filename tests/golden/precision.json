@@ -33,8 +33,12 @@
   "list | restricted list and compliance status": [],
   "list | show me VaR and position limits": [
    [
+    2,
+    "0.4"
+   ],
+   [
     3,
-    "0.6"
+    "0.8"
    ]
   ],
   "list | summarize everything about risk and decisions": [],
@@ -111,8 +115,12 @@
   "string | restricted list and compliance status": [],
   "string | show me VaR and position limits": [
    [
+    2,
+    "0.4"
+   ],
+   [
     3,
-    "0.6"
+    "0.8"
    ]
   ],
   "string | summarize everything about risk and decisions": [],
@@ -264,35 +272,30 @@
    "tiers_over_budget": []
   },
   "budget | how concentrated is the portfolio?": {
-   "content": "6045d61d0ec7b3bf",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "62128dec919ff38c",
+   "excluded": [
     "positions",
-    "risk"
-   ],
-   "over_budget": [
+    "risk",
     "news",
     "theses",
-    "decisions",
     "compliance"
    ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
+   ],
+   "over_budget": [],
    "scores": {
     "client": "0.0",
     "compliance": "0.0",
-    "decisions": "0.0",
+    "decisions": "0.6667",
     "news": "0.0",
     "positions": "0.0",
     "risk": "0.0",
     "theses": "0.0"
    },
-   "tiers_over_budget": [
-    "cache",
-    "history"
-   ]
+   "tiers_over_budget": []
   },
   "budget | is 1,250,000 in the book?": {
    "content": "d106a8a40b022d68",
@@ -368,8 +371,8 @@
     "compliance": "0.0",
     "decisions": "0.0",
     "news": "0.0",
-    "positions": "0.0",
-    "risk": "0.8",
+    "positions": "0.2",
+    "risk": "1.0",
     "theses": "0.0"
    },
    "tiers_over_budget": []
@@ -477,7 +480,7 @@
     "compliance": "0.0",
     "decisions": "0.3333",
     "news": "0.0",
-    "positions": "0.3333",
+    "positions": "0.6667",
     "risk": "0.6667",
     "theses": "0.0"
    },
@@ -538,22 +541,21 @@
    "tiers_over_budget": []
   },
   "budget | what is the weather tomorrow?": {
-   "content": "6045d61d0ec7b3bf",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
     "positions",
-    "risk"
-   ],
-   "over_budget": [
+    "risk",
     "news",
     "theses",
     "decisions",
     "compliance"
    ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
+   "over_budget": [],
    "scores": {
     "client": "0.0",
     "compliance": "0.0",
@@ -563,10 +565,7 @@
     "risk": "0.0",
     "theses": "0.0"
    },
-   "tiers_over_budget": [
-    "cache",
-    "history"
-   ]
+   "tiers_over_budget": []
   },
   "budget | what's the user's plan for rates": {
    "content": "c1fe37e8130d19b8",
@@ -754,25 +753,24 @@
    "tiers_over_budget": []
   },
   "default | how concentrated is the portfolio?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "62128dec919ff38c",
+   "excluded": [
     "positions",
     "risk",
     "news",
     "theses",
-    "decisions",
     "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
    ],
    "over_budget": [],
    "scores": {
     "client": "0.0",
     "compliance": "0.0",
-    "decisions": "0.0",
+    "decisions": "0.6667",
     "news": "0.0",
     "positions": "0.0",
     "risk": "0.0",
@@ -854,8 +852,8 @@
     "compliance": "0.0",
     "decisions": "0.0",
     "news": "0.0",
-    "positions": "0.0",
-    "risk": "0.8",
+    "positions": "0.2",
+    "risk": "1.0",
     "theses": "0.0"
    },
    "tiers_over_budget": []
@@ -959,7 +957,7 @@
     "compliance": "0.0",
     "decisions": "0.3333",
     "news": "0.0",
-    "positions": "0.3333",
+    "positions": "0.6667",
     "risk": "0.6667",
     "theses": "0.0"
    },
@@ -1018,13 +1016,8 @@
    "tiers_over_budget": []
   },
   "default | what is the weather tomorrow?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
     "positions",
     "risk",
     "news",
@@ -1032,6 +1025,11 @@
     "decisions",
     "compliance"
    ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
    "over_budget": [],
    "scores": {
     "client": "0.0",
@@ -1227,25 +1225,24 @@
    "tiers_over_budget": []
   },
   "described | how concentrated is the portfolio?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "62128dec919ff38c",
+   "excluded": [
     "positions",
     "risk",
     "news",
     "theses",
-    "decisions",
     "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
    ],
    "over_budget": [],
    "scores": {
     "client": "0.0",
     "compliance": "0.0",
-    "decisions": "0.0",
+    "decisions": "0.6667",
     "news": "0.0",
     "positions": "0.0",
     "risk": "0.0",
@@ -1327,7 +1324,7 @@
     "compliance": "0.0",
     "decisions": "0.0",
     "news": "0.0",
-    "positions": "0.0",
+    "positions": "0.2",
     "risk": "1.0",
     "theses": "0.0"
    },
@@ -1432,7 +1429,7 @@
     "compliance": "0.0",
     "decisions": "0.3333",
     "news": "0.0",
-    "positions": "0.3333",
+    "positions": "0.6667",
     "risk": "0.6667",
     "theses": "0.0"
    },
@@ -1491,13 +1488,8 @@
    "tiers_over_budget": []
   },
   "described | what is the weather tomorrow?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
     "positions",
     "risk",
     "news",
@@ -1505,6 +1497,11 @@
     "decisions",
     "compliance"
    ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
    "over_budget": [],
    "scores": {
     "client": "0.0",
@@ -1700,24 +1697,24 @@
    "tiers_over_budget": []
   },
   "keywords | how concentrated is the portfolio?": {
-   "content": "d106a8a40b022d68",
+   "content": "2d475f81658b701f",
    "excluded": [
     "risk",
     "news",
     "theses",
-    "decisions",
     "compliance"
    ],
    "fallback": false,
    "gaps": [],
    "included": [
-    "positions"
+    "positions",
+    "decisions"
    ],
    "over_budget": [],
    "scores": {
     "client": "0.0",
     "compliance": "0.0",
-    "decisions": "0.0",
+    "decisions": "0.6667",
     "news": "0.0",
     "positions": "0.6667",
     "risk": "0.0",
@@ -1799,8 +1796,8 @@
     "compliance": "0.0",
     "decisions": "0.0",
     "news": "0.0",
-    "positions": "0.0",
-    "risk": "0.8",
+    "positions": "0.2",
+    "risk": "1.0",
     "theses": "0.0"
    },
    "tiers_over_budget": []
@@ -1904,7 +1901,7 @@
     "compliance": "0.0",
     "decisions": "0.3333",
     "news": "0.0",
-    "positions": "0.3333",
+    "positions": "0.6667",
     "risk": "0.6667",
     "theses": "0.0"
    },
@@ -1963,13 +1960,8 @@
    "tiers_over_budget": []
   },
   "keywords | what is the weather tomorrow?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
     "positions",
     "risk",
     "news",
@@ -1977,6 +1969,11 @@
     "decisions",
     "compliance"
    ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
    "over_budget": [],
    "scores": {
     "client": "0.0",
@@ -2172,25 +2169,24 @@
    "tiers_over_budget": []
   },
   "no_fallback | how concentrated is the portfolio?": {
-   "content": "e3b0c44298fc1c14",
+   "content": "62128dec919ff38c",
    "excluded": [
     "positions",
     "risk",
     "news",
     "theses",
-    "decisions",
     "compliance"
    ],
    "fallback": false,
-   "gaps": [
-    "no_match"
+   "gaps": [],
+   "included": [
+    "decisions"
    ],
-   "included": [],
    "over_budget": [],
    "scores": {
     "client": "0.0",
     "compliance": "0.0",
-    "decisions": "0.0",
+    "decisions": "0.6667",
     "news": "0.0",
     "positions": "0.0",
     "risk": "0.0",
@@ -2272,8 +2268,8 @@
     "compliance": "0.0",
     "decisions": "0.0",
     "news": "0.0",
-    "positions": "0.0",
-    "risk": "0.8",
+    "positions": "0.2",
+    "risk": "1.0",
     "theses": "0.0"
    },
    "tiers_over_budget": []
@@ -2377,7 +2373,7 @@
     "compliance": "0.0",
     "decisions": "0.3333",
     "news": "0.0",
-    "positions": "0.3333",
+    "positions": "0.6667",
     "risk": "0.6667",
     "theses": "0.0"
    },
@@ -2645,17 +2641,16 @@
    "tiers_over_budget": []
   },
   "pinned | how concentrated is the portfolio?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "d48cb721c8d3083e",
+   "excluded": [
     "positions",
     "risk",
     "news",
-    "theses",
+    "theses"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
     "decisions",
     "compliance"
    ],
@@ -2663,7 +2658,7 @@
    "scores": {
     "client": "0.0",
     "compliance": "0.0",
-    "decisions": "0.0",
+    "decisions": "0.6667",
     "news": "0.0",
     "positions": "0.0",
     "risk": "0.0",
@@ -2745,8 +2740,8 @@
     "compliance": "0.0",
     "decisions": "0.0",
     "news": "0.0",
-    "positions": "0.0",
-    "risk": "0.8",
+    "positions": "0.2",
+    "risk": "1.0",
     "theses": "0.0"
    },
    "tiers_over_budget": []
@@ -2851,7 +2846,7 @@
     "compliance": "0.0",
     "decisions": "0.3333",
     "news": "0.0",
-    "positions": "0.3333",
+    "positions": "0.6667",
     "risk": "0.6667",
     "theses": "0.0"
    },
@@ -2910,18 +2905,19 @@
    "tiers_over_budget": []
   },
   "pinned | what is the weather tomorrow?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "bab2bffff8d51ba4",
+   "excluded": [
     "positions",
     "risk",
     "news",
     "theses",
-    "decisions",
+    "decisions"
+   ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [
     "compliance"
    ],
    "over_budget": [],
@@ -3119,25 +3115,24 @@
    "tiers_over_budget": []
   },
   "strict | how concentrated is the portfolio?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "62128dec919ff38c",
+   "excluded": [
     "positions",
     "risk",
     "news",
     "theses",
-    "decisions",
     "compliance"
+   ],
+   "fallback": false,
+   "gaps": [],
+   "included": [
+    "decisions"
    ],
    "over_budget": [],
    "scores": {
     "client": "0.0",
     "compliance": "0.0",
-    "decisions": "0.0",
+    "decisions": "0.6667",
     "news": "0.0",
     "positions": "0.0",
     "risk": "0.0",
@@ -3219,20 +3214,15 @@
     "compliance": "0.0",
     "decisions": "0.0",
     "news": "0.0",
-    "positions": "0.0",
-    "risk": "0.8",
+    "positions": "0.2",
+    "risk": "1.0",
     "theses": "0.0"
    },
    "tiers_over_budget": []
   },
   "strict | summarize everything about risk and decisions": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "9108aa97c5785a2a",
+   "excluded": [
     "positions",
     "risk",
     "news",
@@ -3240,6 +3230,11 @@
     "decisions",
     "compliance"
    ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
    "over_budget": [],
    "scores": {
     "client": "0.0",
@@ -3253,13 +3248,8 @@
    "tiers_over_budget": []
   },
   "strict | what does the client prefer?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
     "positions",
     "risk",
     "news",
@@ -3267,6 +3257,11 @@
     "decisions",
     "compliance"
    ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
    "over_budget": [],
    "scores": {
     "client": "0.0",
@@ -3306,9 +3301,8 @@
    "tiers_over_budget": []
   },
   "strict | what is our AAPL position?": {
-   "content": "a4f7da9317ce7556",
+   "content": "dcf3224e05875212",
    "excluded": [
-    "positions",
     "news",
     "theses",
     "decisions",
@@ -3317,6 +3311,7 @@
    "fallback": false,
    "gaps": [],
    "included": [
+    "positions",
     "risk"
    ],
    "over_budget": [],
@@ -3325,7 +3320,7 @@
     "compliance": "0.0",
     "decisions": "0.3333",
     "news": "0.0",
-    "positions": "0.3333",
+    "positions": "0.6667",
     "risk": "0.6667",
     "theses": "0.0"
    },
@@ -3384,13 +3379,8 @@
    "tiers_over_budget": []
   },
   "strict | what is the weather tomorrow?": {
-   "content": "c399e42fa3ce93e4",
-   "excluded": [],
-   "fallback": true,
-   "gaps": [
-    "no_match"
-   ],
-   "included": [
+   "content": "e3b0c44298fc1c14",
+   "excluded": [
     "positions",
     "risk",
     "news",
@@ -3398,6 +3388,11 @@
     "decisions",
     "compliance"
    ],
+   "fallback": false,
+   "gaps": [
+    "no_match"
+   ],
+   "included": [],
    "over_budget": [],
    "scores": {
     "client": "0.0",

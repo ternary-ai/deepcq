@@ -47,6 +47,10 @@ _EXPORTS = {
     "ReloadRecord": ("deepcq.tools", "ReloadRecord"),
     "CompactionPlan": ("deepcq.compaction", "CompactionPlan"),
     "plan_compaction": ("deepcq.compaction", "plan_compaction"),
+    "search_memory": ("deepcq.search", "search_memory"),
+    "build_search_pattern": ("deepcq.search", "build_search_pattern"),
+    "SearchHit": ("deepcq.search", "SearchHit"),
+    "SearchResult": ("deepcq.search", "SearchResult"),
 }
 
 __all__ = [
@@ -62,6 +66,7 @@ __all__ = [
     "SectionInfo", "MemoryGap", "SectionUsage", "UsageStats", "HealthReport",
     "ContextChange", "NetSaving", "ContextTools", "ToolContext", "ReloadRecord",
     "CompactionPlan", "plan_compaction",
+    "search_memory", "build_search_pattern", "SearchHit", "SearchResult",
 ]
 
 

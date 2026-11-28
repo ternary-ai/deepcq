@@ -34,7 +34,7 @@ def main() -> None:
 
     cq = build_cq()
     user_message = "Summarize the incident and give the next step."
-    memory_context = cq.query(user_message).content
+    memory_context = cq.query(user_message).for_prompt()
 
     agent = Agent(
         name="deepcq-support-assistant",

@@ -28,7 +28,7 @@ def test_pinned_section_included_below_threshold():
 
 
 def test_pins_do_not_suppress_fallback():
-    result = _cq(pinned=["status"]).query("xyzzy flurble")
+    result = _cq(pinned=["status"], fallback_include_all=True).query("xyzzy flurble")
     assert result.fallback_used
 
 
@@ -117,7 +117,12 @@ def test_omitted_note_names_excluded_sections():
 
 
 def test_omitted_note_empty_when_nothing_omitted():
-    assert _cq().query("xyzzy flurble").omitted_note() == ""
+    assert _cq(fallback_include_all=True).query("xyzzy flurble").omitted_note() == ""
+
+
+def test_omitted_note_lists_everything_when_nothing_matched():
+    note = _cq().query("xyzzy flurble").omitted_note()
+    assert "- status (" in note and "- errors (" in note
 
 
 # --- locate() with pre-chunked input ---------------------------------------------------

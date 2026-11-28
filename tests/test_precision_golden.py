@@ -1,5 +1,6 @@
 """Retrieval precision must not move: every selection and score in the fixed
-scenarios matches the snapshot taken from 0.4.1 (see precision_scenarios)."""
+scenarios matches the snapshot (0.4.1 scoring, plus 0.5.0's no-match
+default and word families; see precision_scenarios)."""
 import json
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from tests.precision_scenarios import snapshot
 GOLDEN = Path(__file__).parent / "golden" / "precision.json"
 
 
-def test_selection_and_scores_match_041_snapshot():
+def test_selection_and_scores_match_snapshot():
     expected = json.loads(GOLDEN.read_text(encoding="utf-8"))
     actual = json.loads(json.dumps(snapshot(), sort_keys=True))
     assert actual.keys() == expected.keys()

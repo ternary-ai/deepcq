@@ -4,8 +4,8 @@ Run from the repository root:  python -m benchmarks.context_modes
 
 Modes, on the fixed memory of tests/precision_scenarios.py:
   full          all of memory, every call
-  deepcq        query() as shipped (include-all fallback on)
-  deepcq+tools  ContextTools.context() (map-only fallback), then an oracle
+  deepcq        query() as shipped (no match -> no content)
+  deepcq+tools  ContextTools.context(), then an oracle
                 model that loads exactly the needed items the note offers
   model-managed not run here: it needs a model. Plug a real agent into
                 ContextTools.handle() to measure it.
@@ -13,7 +13,7 @@ Modes, on the fixed memory of tests/precision_scenarios.py:
 The oracle is an upper bound for deepcq+tools, not a measurement of a real
 model: a model may load too much or too little. Labels (NEEDED) were
 written by the deepcq maintainer, so this is an illustration of the
-mechanism, not the public benchmark (open-features 3.3). Precision and
+mechanism, not the public benchmark (docs/open-features.md 1.1). Precision and
 recall are over memory items (declared sections, notes:/reference:
 entries) that reach the model; chars count everything sent, notes and
 loaded text included. No answer quality is measured.
@@ -67,7 +67,7 @@ def run() -> dict[str, dict[str, float]]:
 
         tools = ContextTools(_build())
         ctx = tools.context(query)
-        loaded = set(ctx.result.sections_included) if not ctx.map_only else set()
+        loaded = set(ctx.result.sections_included)
         sent = len(ctx.text)
         calls = 0
         for name in sorted(needed - loaded):

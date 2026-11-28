@@ -23,6 +23,10 @@ class ScoreExplanation:
     # Sectioned tiers (state / notes / reference) holding more than one
     # line-start copy of this section; only the first copy is used.
     duplicate_tiers: list[str] = field(default_factory=list)
+    # Query tokens that matched only through their word family, as
+    # "token~memory word" ("concentrated~concentration"); they count in
+    # the score like matched_tokens.
+    matched_families: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -136,6 +140,20 @@ class QueryResult:
             net_chars=saved - overhead_chars,
             regressed=self.metrics.original_chars > 0 and saved - overhead_chars <= 0,
         )
+
+    def for_prompt(self) -> str:
+        """
+        What to give the model: `content` when the result returned memory.
+        When it returned none (nothing matched, or only absent sections),
+        the gap note and the list of what memory holds instead, so the model
+        can tell "nothing matched" from "there is no memory" and ask for a
+        section by name. Use this instead of `content` wherever the model
+        only sees one string.
+        """
+        if self.content:
+            return self.content
+        parts = [p for p in (self.gap_note(), self.section_map(only_omitted=True)) if p]
+        return "\n".join(parts)
 
     def omitted_note(self, reload_hint: str | None = None) -> str:
         """

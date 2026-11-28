@@ -65,7 +65,7 @@ def test_description_words_lift_score_and_can_be_turned_off():
         return cq
     assert build(True).query("what is our sector exposure?").sections_included == ["positions"]
     off = build(False).query("what is our sector exposure?")
-    assert off.intent["positions"] == 0.0 and off.fallback_used
+    assert off.intent["positions"] == 0.0 and off.sections_included == []
 
 
 # --- §2 section map -------------------------------------------------------------------
@@ -100,7 +100,7 @@ def test_section_map_over_budget_and_empty_cases():
 
 
 def test_section_map_on_fallback_has_nothing_omitted():
-    result = _cq().query("xyzzy flurble")
+    result = _cq(fallback_include_all=True).query("xyzzy flurble")
     assert result.fallback_used
     assert result.section_map(only_omitted=True) == ""
 
@@ -175,7 +175,8 @@ def test_free_text_tiers_cut_after_sections():
 
 
 def test_fallback_with_budget_takes_highest_scores_and_says_so():
-    cq = DeepCQ(schema=MemorySchema(sections=["alpha", "beta"], confidence_threshold=0.9))
+    cq = DeepCQ(schema=MemorySchema(sections=["alpha", "beta"], confidence_threshold=0.9,
+                                    fallback_include_all=True))
     cq.state.set("alpha", "[alpha]\n" + "zeta " * 40 + "\n")
     cq.state.set("beta", "[beta]\nother words\n")
     result = cq.query("zeta unknown words here", max_chars=60)
@@ -278,8 +279,8 @@ def test_unmatched_anchor_uses_exact_figure_matching():
 
 
 def test_no_match_note_wording_with_and_without_fallback():
-    on = _cq().query("xyzzy flurble")
-    off = _cq(fallback_include_all=False).query("xyzzy flurble")
+    on = _cq(fallback_include_all=True).query("xyzzy flurble")
+    off = _cq().query("xyzzy flurble")
     assert [g.kind for g in on.gaps] == ["no_match"]
     assert on.gap_note() == "Nothing in memory matched this question; the memory shown is unfiltered."
     assert off.gap_note() == "Nothing in memory matched this question."

@@ -21,8 +21,8 @@ def _tools(**kwargs):
 # --- precision: the tools never change what query() selects --------------------
 
 @pytest.mark.parametrize("query", QUERIES)
-def test_context_content_equals_query_content_when_something_matched(query):
-    cq, tools = _tools(unfiltered_fallback=True)
+def test_context_content_equals_query_content(query):
+    cq, tools = _tools()
     expected = _build(descriptions={"risk": "drawdown, VaR and position limits"}).query(query)
     ctx = tools.context(query)
     assert ctx.content == expected.content
@@ -31,24 +31,20 @@ def test_context_content_equals_query_content_when_something_matched(query):
     assert ctx.text.startswith(ctx.content)
 
 
-def test_map_only_fallback_loads_nothing_and_is_counted(caplog):
+def test_no_match_loads_nothing_and_note_lists_everything():
     _, tools = _tools()
-    before = fallback_counts().get("fallback_map_only", 0)
-    with caplog.at_level(logging.WARNING, logger="deepcq"):
-        ctx = tools.context("what is the weather tomorrow?")
-    assert ctx.map_only and ctx.content == ""
-    assert ctx.result.fallback_used  # query() itself is unchanged
-    assert "Nothing in memory matched this question." in ctx.note
+    ctx = tools.context("what is the weather tomorrow?")
+    assert ctx.content == "" and not ctx.result.fallback_used
+    assert ctx.note.startswith("Nothing in memory matched this question.")
     assert "unfiltered" not in ctx.note
     assert "- positions (" in ctx.note and "- decisions (" in ctx.note
-    assert fallback_counts()["fallback_map_only"] == before + 1
-    assert "fallback_map_only" in caplog.text
 
 
-def test_unfiltered_fallback_keeps_query_behaviour():
-    _, tools = _tools(unfiltered_fallback=True)
-    ctx = tools.context("what is the weather tomorrow?")
-    assert not ctx.map_only and ctx.content == ctx.result.content != ""
+def test_schema_opt_in_fallback_is_passed_through():
+    cq = _build(fallback_include_all=True)
+    ctx = ContextTools(cq).context("what is the weather tomorrow?")
+    assert ctx.result.fallback_used and ctx.content == ctx.result.content != ""
+    assert "the memory shown is unfiltered" in ctx.note
 
 
 # --- note --------------------------------------------------------------------------
@@ -60,7 +56,10 @@ def test_note_names_omitted_sections_and_entries_not_included_ones():
     assert "- risk (76 chars): drawdown, VaR and position limits" in ctx.note
     assert "- notes:client (" in ctx.note and "- reference:benchmark (" in ctx.note
     assert "- positions (" not in ctx.note and "- decisions (" not in ctx.note
-    assert ctx.note.endswith('Load one with load_section(name="<name>").')
+    assert ctx.note.endswith(
+        'Load one with load_section(name="<name>"), or find where something is '
+        'mentioned with search_memory(terms="<words>").'
+    )
 
 
 def test_note_entry_cap():
@@ -197,20 +196,21 @@ def test_handle_dispatches_and_counts_bad_calls():
 def test_specs_formats_are_stable_and_hold_no_memory_content(fmt):
     cq, tools = _tools(archive=lambda: CHUNKS)
     specs = tools.specs(fmt)
-    assert len(specs) == 3
+    assert len(specs) == 4
     cq.state.set("news", "[news]\nsomething new\n")
     assert tools.specs(fmt) == specs
     text = repr(specs)
     assert "AAPL" not in text and "MSCI" not in text
     if fmt == "anthropic":
-        assert set(specs[1]) == {"name", "description", "input_schema"}
+        assert set(specs[2]) == {"name", "description", "input_schema"}
     elif fmt == "openai":
-        assert specs[1]["type"] == "function" and specs[1]["function"]["name"] == "load_section"
+        assert specs[2]["type"] == "function" and specs[2]["function"]["name"] == "load_section"
     else:
-        assert specs[1]["parameters"]["required"] == ["name"]
+        assert specs[2]["parameters"]["required"] == ["name"]
+        assert specs[1]["name"] == "search_memory"
     with pytest.raises(ValueError):
         tools.specs("xml")
-    assert len(ContextTools(cq).specs(fmt)) == 2
+    assert len(ContextTools(cq).specs(fmt)) == 3
 
 
 def test_reload_log_needs_opt_in_and_records_reloads():
@@ -252,7 +252,7 @@ def test_fingerprints_follow_content_order_and_detect_changes():
 
 
 def test_fingerprints_cover_unfiltered_fallback():
-    cq = _build()
+    cq = _build(fallback_include_all=True)
     r = cq.query("what is the weather tomorrow?")
     assert r.fallback_used
     assert set(r.fingerprints) == set(r.sections_included) | {"cache", "history"}
@@ -302,3 +302,119 @@ def test_plan_compaction_edge_cases():
     assert plan_compaction(CHUNKS, "drawdown", keep_recent=0, max_relevant=0).keep == []
     with pytest.raises(ValueError):
         plan_compaction(CHUNKS, "x", keep_recent=-1)
+
+
+# --- word families ---------------------------------------------------------------------
+
+from deepcq.tokens import family_keys, same_family  # noqa: E402
+
+
+@pytest.mark.parametrize("words", [
+    ["concentrated", "concentration", "concentrate", "concentrating", "concentrations"],
+    ["position", "positions", "positioned"],
+    ["limit", "limited", "limits", "limitation"],
+    ["estimate", "estimated", "estimates", "estimation"],
+    ["prefer", "preferred", "preference"],
+    ["trim", "trimmed", "trimming"],
+    ["earn", "earned", "earnings"],
+    ["allocate", "allocated", "allocation"],
+    ["diversify", "diversified", "diversifies"],
+    ["regulate", "regulated", "regulation"],
+    ["trade", "traded", "trading", "trades"],
+    ["price", "priced", "pricing"],
+    ["share", "shared", "sharing"],
+    ["close", "closed", "closing"],
+    ["hedge", "hedged", "hedging"],
+    ["issue", "issued", "issuing"],
+    ["value", "valued", "valuing"],
+    ["rate", "rated", "rating"],
+    ["note", "noted"],
+    ["plan", "planned", "planning", "plans"],
+    ["add", "added"],
+    ["bet", "betting"],
+])
+def test_family_joins_forms_of_one_word(words):
+    assert all(same_family(words[0], w) for w in words[1:]), {w: family_keys(w) for w in words}
+
+
+@pytest.mark.parametrize("a,b", [
+    # different base words that differ by a final -e: never one family
+    ("plan", "plane"), ("cast", "caste"), ("spit", "spite"), ("born", "borne"),
+    ("stat", "state"), ("rat", "rate"), ("car", "care"), ("cod", "code"), ("bit", "bite"),
+    # and their inflections don't cross over
+    ("plane", "planning"), ("plane", "planned"), ("car", "caring"), ("cod", "coding"),
+    ("bit", "biting"), ("rat", "rated"), ("bar", "bared"),
+    # other look-alikes
+    ("state", "station"), ("rate", "ration"), ("general", "generation"),
+    ("organ", "organization"), ("nation", "national"), ("million", "mill"),
+    ("section", "sect"), ("portion", "port"), ("news", "new"), ("sentence", "sent"),
+    ("question", "quest"), ("conference", "confer"), ("bill", "billion"),
+    ("act", "action"), ("status", "stat"), ("basis", "base"), ("mention", "ment"),
+    ("bear", "bearing"),
+])
+def test_family_keeps_different_words_apart(a, b):
+    assert not same_family(a, b), (family_keys(a), family_keys(b))
+
+
+def test_family_leaves_non_words_alone():
+    assert all(family_keys(w) == {w} for w in ("10-k", "q3", "aapl"))
+
+
+def test_plan_and_plane_never_match_in_query():
+    cq = DeepCQ(schema=MemorySchema(sections=["fleet", "strategy"]))
+    cq.state.set("fleet", "[fleet]\ntwo planes leased to the airline\n")
+    cq.state.set("strategy", "[strategy]\nplanned capex cut\n")
+    r = cq.query("what is the plan?")
+    assert r.sections_included == ["strategy"]
+    assert r.explanations["fleet"].matched_families == []
+
+
+def test_concentrated_reaches_the_section_that_says_concentration():
+    r = _build().query("how concentrated is the portfolio?")
+    assert r.sections_included == ["decisions"]
+    exp = r.explanations["decisions"]
+    assert exp.matched_families == ["concentrat~concentration", "concentrated~concentration"]
+    assert exp.matched_tokens == []
+
+
+def test_word_families_can_be_turned_off_and_then_match_0_4_scores():
+    r = _build(word_families=False).query("how concentrated is the portfolio?")
+    assert r.sections_included == [] and r.explanations["decisions"].matched_families == []
+
+
+def test_direct_matches_never_listed_as_families():
+    exp = _build().query("why did we trim AAPL?").explanations["decisions"]
+    assert "trim" in exp.matched_tokens
+    assert not any(f.startswith("trim~") for f in exp.matched_families)
+
+
+def test_family_match_counts_as_lexical_hit_in_calibration():
+    from deepcq import LabeledExample, calibrate
+    report = calibrate([LabeledExample(build=_build, query="how concentrated is the portfolio?",
+                                       expected_sections={"decisions"})])
+    assert report.lexical_misses == 0
+
+
+# --- for_prompt(): the model always learns that nothing matched ----------------------
+
+def test_for_prompt_is_content_when_memory_was_returned():
+    r = _build().query("why did we trim AAPL?")
+    assert r.for_prompt() == r.content != ""
+
+
+def test_for_prompt_explains_an_empty_result():
+    text = _build().query("what is the weather tomorrow?").for_prompt()
+    assert text.startswith("Nothing in memory matched this question.\nNot loaded")
+    assert "- positions (59 chars, not loaded)" in text
+
+
+def test_for_prompt_names_absent_sections():
+    text = _build().query("what does the client prefer?").for_prompt()
+    assert text.startswith("Not in memory: client.")
+
+
+def test_adapters_pass_the_explanation_to_the_model():
+    from deepcq.integrations.ternary import LangChainMemoryAdapter, ToolContextProvider
+    assert ToolContextProvider(_build()).get_context("what is the weather tomorrow?").startswith("Nothing in memory")
+    out = LangChainMemoryAdapter(_build()).load_memory_variables({"input": "what is the weather tomorrow?"})
+    assert next(iter(out.values())).startswith("Nothing in memory")
