@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import re
 import threading
 import time
 from collections import Counter
@@ -547,7 +548,16 @@ class DeepCQ:
 
         Backs a "load an omitted section" tool for agents — see
         QueryResult.omitted_note() and section_map().
+
+        A name with a tier prefix ("notes:<key>", "reference:<key>") that
+        names an entry exactly returns that whole entry first: the header
+        lookup would match the "[notes:<key>]" wrapper line itself and end
+        it at the first header inside the entry's text.
         """
+        if re.match(r"\s*(notes|reference)\s*:", name, re.IGNORECASE):
+            entry = self._get_entry(name)
+            if entry is not None:
+                return entry
         for tier in (self.state, self.notes, self.reference):
             text = tier.as_text()
             found = split_sections(text, self.schema, fences=tier._fence_scan(text)).find(name, prefix=prefix)
@@ -559,8 +569,9 @@ class DeepCQ:
         """A notes or reference entry by key, as that tier renders it:
         "client" or "notes:client" -> "[notes:client]" plus its entries;
         "benchmark" or "reference:benchmark" -> "[reference]\nbenchmark: ...".
-        Exact keys only (case-insensitive), tried after every header lookup
-        failed, so a name that matched a header before still does."""
+        Exact keys only (case-insensitive). get_section() tries it first for
+        a name with a tier prefix, and otherwise after every header lookup
+        failed, so a bare name that matched a header before still does."""
         wanted = name.strip().lower()
         tier_hint = None
         if ":" in wanted:
