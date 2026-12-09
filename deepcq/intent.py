@@ -7,6 +7,7 @@ from .anchors import anchor_in, extract_literal_anchors
 from .phrases import extract_phrases
 from .result import ScoreExplanation
 from .decay import Recency
+from .fences import scan_fences
 from .memory._vocab_cache import VocabCache, VocabEntry
 
 # Tiers without section structure: a section header may appear mid-line.
@@ -74,6 +75,13 @@ def score_sections_detailed(
     vocabulary = schema.vocabulary
     tier_weights = schema.tier_weights or {}
     schema_id = schema.schema_id()
+    # Fenced code blocks per sectioned tier, found per entry when the tier
+    # object is given: header lines inside them don't split sections.
+    fence_scans = {}
+    for tier_name, text in tier_texts.items():
+        if text and tier_name not in FREE_TEXT_TIERS:
+            tier = tiers.get(tier_name) if tiers else None
+            fence_scans[tier_name] = tier._fence_scan(text) if tier is not None else scan_fences(text)
 
     explanations: dict[str, ScoreExplanation] = {}
 
@@ -98,19 +106,25 @@ def score_sections_detailed(
                 continue
 
             free_text = tier_name in FREE_TEXT_TIERS
-            pat = (schema.mention_pattern(section) if free_text
-                   else schema.extraction_pattern(section))
 
-            def compute(text: str = text, pat=pat, free_text: bool = free_text) -> VocabEntry:
-                m = pat.search(text)
-                if not m:
+            def compute(text: str = text, tier_name: str = tier_name, free_text: bool = free_text) -> VocabEntry:
+                if free_text:
+                    # Repeated mentions are normal in free text.
+                    m = schema.mention_pattern(section).search(text)
+                    if not m:
+                        return "", [], 0
+                    return m.group(0), tokenize(m.group(0), include_stems=True), 1
+                # In a sectioned tier a second line-start copy is a duplicate
+                # (only the first is used), checked here so cached tiers cost
+                # nothing. 2 means "more than one": one search on from the
+                # first copy.
+                blocks = schema.section_blocks(text, section, fence_scans[tier_name])
+                first = next(blocks, None)
+                if first is None:
                     return "", [], 0
-                # Repeated mentions are normal in free text; in a sectioned
-                # tier a second line-start copy is a duplicate (only the
-                # first is used), checked here so cached tiers cost nothing.
-                # 2 means "more than one": one search on from the first copy.
-                copies = 1 if free_text or not pat.search(text, m.end()) else 2
-                return m.group(0), tokenize(m.group(0), include_stems=True), copies
+                copies = 1 if next(blocks, None) is None else 2
+                matched = text[first[0]:first[1]]
+                return matched, tokenize(matched, include_stems=True), copies
 
             tier = tiers.get(tier_name) if tiers else None
             matched_text, tier_tokens, copies = (

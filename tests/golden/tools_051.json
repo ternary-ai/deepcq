@@ -1,0 +1,916 @@
+{
+  "default/archive=False": {
+    "instructions": "Memory below was selected for the question and may be incomplete. Decide yourself what the question needs. If something is missing, use list_sections to see what is stored and search_memory to find where a topic is mentioned: search for the words memory would use, other forms of them, synonyms and related terms, in memory's language, and search again if the first search misses. Then read only the relevant parts with load_section. Don't assume memory lacks something until a search has found nothing.",
+    "specs": {
+      "generic": [
+        {
+          "name": "list_sections",
+          "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "search_memory",
+          "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "string",
+                "description": "Words, figures or quoted phrases to find"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression, instead of terms"
+              },
+              "whole_words": {
+                "type": "boolean",
+                "description": "Match whole words only"
+              },
+              "context": {
+                "type": "integer",
+                "description": "Lines to show around each hit (0-3)"
+              },
+              "section": {
+                "type": "string",
+                "description": "Search only this section or entry"
+              }
+            }
+          }
+        },
+        {
+          "name": "load_section",
+          "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: positions, risk, decisions. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Section or entry name"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "First line to read (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of lines to read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "anthropic": [
+        {
+          "name": "list_sections",
+          "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "search_memory",
+          "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "string",
+                "description": "Words, figures or quoted phrases to find"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression, instead of terms"
+              },
+              "whole_words": {
+                "type": "boolean",
+                "description": "Match whole words only"
+              },
+              "context": {
+                "type": "integer",
+                "description": "Lines to show around each hit (0-3)"
+              },
+              "section": {
+                "type": "string",
+                "description": "Search only this section or entry"
+              }
+            }
+          }
+        },
+        {
+          "name": "load_section",
+          "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: positions, risk, decisions. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Section or entry name"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "First line to read (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of lines to read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "openai": [
+        {
+          "type": "function",
+          "function": {
+            "name": "list_sections",
+            "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+            "parameters": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_memory",
+            "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "terms": {
+                  "type": "string",
+                  "description": "Words, figures or quoted phrases to find"
+                },
+                "pattern": {
+                  "type": "string",
+                  "description": "A regular expression, instead of terms"
+                },
+                "whole_words": {
+                  "type": "boolean",
+                  "description": "Match whole words only"
+                },
+                "context": {
+                  "type": "integer",
+                  "description": "Lines to show around each hit (0-3)"
+                },
+                "section": {
+                  "type": "string",
+                  "description": "Search only this section or entry"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "load_section",
+            "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: positions, risk, decisions. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Section or entry name"
+                },
+                "offset": {
+                  "type": "integer",
+                  "description": "First line to read (1-based)"
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Number of lines to read"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "default/archive=True": {
+    "instructions": "Memory below was selected for the question and may be incomplete. Decide yourself what the question needs. If something is missing, use list_sections to see what is stored and search_memory to find where a topic is mentioned: search for the words memory would use, other forms of them, synonyms and related terms, in memory's language, and search again if the first search misses. Then read only the relevant parts with load_section. Don't assume memory lacks something until a search has found nothing.",
+    "specs": {
+      "generic": [
+        {
+          "name": "list_sections",
+          "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "search_memory",
+          "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "string",
+                "description": "Words, figures or quoted phrases to find"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression, instead of terms"
+              },
+              "whole_words": {
+                "type": "boolean",
+                "description": "Match whole words only"
+              },
+              "context": {
+                "type": "integer",
+                "description": "Lines to show around each hit (0-3)"
+              },
+              "section": {
+                "type": "string",
+                "description": "Search only this section or entry"
+              }
+            }
+          }
+        },
+        {
+          "name": "load_section",
+          "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: positions, risk, decisions. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Section or entry name"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "First line to read (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of lines to read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "search_archive",
+          "description": "Search archived items (earlier turns and results) for ones relevant to a query. Returns up to 5 as [index] text.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "What to look for"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "anthropic": [
+        {
+          "name": "list_sections",
+          "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "search_memory",
+          "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "string",
+                "description": "Words, figures or quoted phrases to find"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression, instead of terms"
+              },
+              "whole_words": {
+                "type": "boolean",
+                "description": "Match whole words only"
+              },
+              "context": {
+                "type": "integer",
+                "description": "Lines to show around each hit (0-3)"
+              },
+              "section": {
+                "type": "string",
+                "description": "Search only this section or entry"
+              }
+            }
+          }
+        },
+        {
+          "name": "load_section",
+          "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: positions, risk, decisions. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Section or entry name"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "First line to read (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of lines to read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "search_archive",
+          "description": "Search archived items (earlier turns and results) for ones relevant to a query. Returns up to 5 as [index] text.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "What to look for"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "openai": [
+        {
+          "type": "function",
+          "function": {
+            "name": "list_sections",
+            "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+            "parameters": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_memory",
+            "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "terms": {
+                  "type": "string",
+                  "description": "Words, figures or quoted phrases to find"
+                },
+                "pattern": {
+                  "type": "string",
+                  "description": "A regular expression, instead of terms"
+                },
+                "whole_words": {
+                  "type": "boolean",
+                  "description": "Match whole words only"
+                },
+                "context": {
+                  "type": "integer",
+                  "description": "Lines to show around each hit (0-3)"
+                },
+                "section": {
+                  "type": "string",
+                  "description": "Search only this section or entry"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "load_section",
+            "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: positions, risk, decisions. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Section or entry name"
+                },
+                "offset": {
+                  "type": "integer",
+                  "description": "First line to read (1-based)"
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Number of lines to read"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_archive",
+            "description": "Search archived items (earlier turns and results) for ones relevant to a query. Returns up to 5 as [index] text.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string",
+                  "description": "What to look for"
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "markdown/archive=False": {
+    "instructions": "Memory below was selected for the question and may be incomplete. Decide yourself what the question needs. If something is missing, use list_sections to see what is stored and search_memory to find where a topic is mentioned: search for the words memory would use, other forms of them, synonyms and related terms, in memory's language, and search again if the first search misses. Then read only the relevant parts with load_section. Don't assume memory lacks something until a search has found nothing.",
+    "specs": {
+      "generic": [
+        {
+          "name": "list_sections",
+          "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "search_memory",
+          "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "string",
+                "description": "Words, figures or quoted phrases to find"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression, instead of terms"
+              },
+              "whole_words": {
+                "type": "boolean",
+                "description": "Match whole words only"
+              },
+              "context": {
+                "type": "integer",
+                "description": "Lines to show around each hit (0-3)"
+              },
+              "section": {
+                "type": "string",
+                "description": "Search only this section or entry"
+              }
+            }
+          }
+        },
+        {
+          "name": "load_section",
+          "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: Summary, Risks. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Section or entry name"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "First line to read (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of lines to read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "anthropic": [
+        {
+          "name": "list_sections",
+          "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "search_memory",
+          "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "string",
+                "description": "Words, figures or quoted phrases to find"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression, instead of terms"
+              },
+              "whole_words": {
+                "type": "boolean",
+                "description": "Match whole words only"
+              },
+              "context": {
+                "type": "integer",
+                "description": "Lines to show around each hit (0-3)"
+              },
+              "section": {
+                "type": "string",
+                "description": "Search only this section or entry"
+              }
+            }
+          }
+        },
+        {
+          "name": "load_section",
+          "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: Summary, Risks. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Section or entry name"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "First line to read (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of lines to read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        }
+      ],
+      "openai": [
+        {
+          "type": "function",
+          "function": {
+            "name": "list_sections",
+            "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+            "parameters": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_memory",
+            "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "terms": {
+                  "type": "string",
+                  "description": "Words, figures or quoted phrases to find"
+                },
+                "pattern": {
+                  "type": "string",
+                  "description": "A regular expression, instead of terms"
+                },
+                "whole_words": {
+                  "type": "boolean",
+                  "description": "Match whole words only"
+                },
+                "context": {
+                  "type": "integer",
+                  "description": "Lines to show around each hit (0-3)"
+                },
+                "section": {
+                  "type": "string",
+                  "description": "Search only this section or entry"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "load_section",
+            "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: Summary, Risks. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Section or entry name"
+                },
+                "offset": {
+                  "type": "integer",
+                  "description": "First line to read (1-based)"
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Number of lines to read"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "markdown/archive=True": {
+    "instructions": "Memory below was selected for the question and may be incomplete. Decide yourself what the question needs. If something is missing, use list_sections to see what is stored and search_memory to find where a topic is mentioned: search for the words memory would use, other forms of them, synonyms and related terms, in memory's language, and search again if the first search misses. Then read only the relevant parts with load_section. Don't assume memory lacks something until a search has found nothing.",
+    "specs": {
+      "generic": [
+        {
+          "name": "list_sections",
+          "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "search_memory",
+          "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "string",
+                "description": "Words, figures or quoted phrases to find"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression, instead of terms"
+              },
+              "whole_words": {
+                "type": "boolean",
+                "description": "Match whole words only"
+              },
+              "context": {
+                "type": "integer",
+                "description": "Lines to show around each hit (0-3)"
+              },
+              "section": {
+                "type": "string",
+                "description": "Search only this section or entry"
+              }
+            }
+          }
+        },
+        {
+          "name": "load_section",
+          "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: Summary, Risks. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Section or entry name"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "First line to read (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of lines to read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "search_archive",
+          "description": "Search archived items (earlier turns and results) for ones relevant to a query. Returns up to 5 as [index] text.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "What to look for"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "anthropic": [
+        {
+          "name": "list_sections",
+          "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+          "input_schema": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "search_memory",
+          "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "terms": {
+                "type": "string",
+                "description": "Words, figures or quoted phrases to find"
+              },
+              "pattern": {
+                "type": "string",
+                "description": "A regular expression, instead of terms"
+              },
+              "whole_words": {
+                "type": "boolean",
+                "description": "Match whole words only"
+              },
+              "context": {
+                "type": "integer",
+                "description": "Lines to show around each hit (0-3)"
+              },
+              "section": {
+                "type": "string",
+                "description": "Search only this section or entry"
+              }
+            }
+          }
+        },
+        {
+          "name": "load_section",
+          "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: Summary, Risks. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Section or entry name"
+              },
+              "offset": {
+                "type": "integer",
+                "description": "First line to read (1-based)"
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of lines to read"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        {
+          "name": "search_archive",
+          "description": "Search archived items (earlier turns and results) for ones relevant to a query. Returns up to 5 as [index] text.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "What to look for"
+              }
+            },
+            "required": [
+              "query"
+            ]
+          }
+        }
+      ],
+      "openai": [
+        {
+          "type": "function",
+          "function": {
+            "name": "list_sections",
+            "description": "List the memory sections and entries that are stored, with their sizes, descriptions and whether they are in the context. Loads no content. Use it to see what memory holds before searching or loading.",
+            "parameters": {
+              "type": "object",
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_memory",
+            "description": "Search all of memory for the lines that mention something, like grep. Use it to find which sections are relevant to the question before loading them. Give `terms`: the words to look for, not a sentence. Each word also matches other endings of itself (\"concentrat\" finds \"concentration\"), figures and identifiers match exactly (\"10-K\", \"12.4%\"), quoted phrases match as a phrase. A short word matches longer words that start with it (\"plan\" also finds \"plane\"); set whole_words to avoid that. Works in any language: use the language memory is written in. If a search misses, search again with other forms, word stems, synonyms or related terms (for concentration, also weight, exposure, limit). Or give `pattern`: your own regular expression, case-insensitive, e.g. for compound words (\"kündigung\\w*\" finds \"Kündigungsfrist\"). Returns matching lines as \"name, line N: text\".",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "terms": {
+                  "type": "string",
+                  "description": "Words, figures or quoted phrases to find"
+                },
+                "pattern": {
+                  "type": "string",
+                  "description": "A regular expression, instead of terms"
+                },
+                "whole_words": {
+                  "type": "boolean",
+                  "description": "Match whole words only"
+                },
+                "context": {
+                  "type": "integer",
+                  "description": "Lines to show around each hit (0-3)"
+                },
+                "section": {
+                  "type": "string",
+                  "description": "Search only this section or entry"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "load_section",
+            "description": "Read one memory section or entry, by a name list_sections or search_memory shows. Declared sections: Summary, Risks. Entries are named notes:<key>, reference:<key>, cache:<key> or history:<n>. Load only what the question needs. For a long one, read part with offset (first line, 1-based, as search_memory numbers them) and limit (number of lines).",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Section or entry name"
+                },
+                "offset": {
+                  "type": "integer",
+                  "description": "First line to read (1-based)"
+                },
+                "limit": {
+                  "type": "integer",
+                  "description": "Number of lines to read"
+                }
+              },
+              "required": [
+                "name"
+              ]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "search_archive",
+            "description": "Search archived items (earlier turns and results) for ones relevant to a query. Returns up to 5 as [index] text.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string",
+                  "description": "What to look for"
+                }
+              },
+              "required": [
+                "query"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

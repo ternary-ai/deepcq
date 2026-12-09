@@ -24,6 +24,9 @@ class SectionUsage:
     # Loaded by the agent through ContextTools.load_section():
     reloaded_after_omit: int = 0      # the last context had left it out (filter too strict?)
     reloaded_while_included: int = 0  # it was already in the last context
+    # Changed by the model through ContextTools write tools (writable=True):
+    written: int = 0         # replaced, added, deleted or edited
+    write_refused: int = 0   # a replacement refused: it removed lines the model hadn't read
 
 
 @dataclass
@@ -49,6 +52,8 @@ class HealthReport:
     # section -> reload count, most-reloaded first (see SectionUsage)
     reloaded_after_omit: dict[str, int] = field(default_factory=dict)
     reloaded_while_included: dict[str, int] = field(default_factory=dict)
+    # section -> refused replacements, most first (see SectionUsage.write_refused)
+    write_refused: dict[str, int] = field(default_factory=dict)
     fallbacks: dict[str, int] = field(default_factory=dict)
     gaps: dict[str, int] = field(default_factory=dict)
     skipped: list[str] = field(default_factory=list)              # checks not run, and why
@@ -75,6 +80,8 @@ class HealthReport:
             lines.append(f"reloaded after omission (threshold too strict or vocabulary missing?): {name} ({count}x)")
         for name, count in self.reloaded_while_included.items():
             lines.append(f"reloaded while included (context too long or section unclear?): {name} ({count}x)")
+        for name, count in self.write_refused.items():
+            lines.append(f"writes refused (model replaced it without reading it?): {name} ({count}x)")
         for kind, count in self.fallbacks.items():
             lines.append(f"fallback {kind}: {count}")
         for kind, count in self.gaps.items():

@@ -85,13 +85,14 @@ class LongTermStore(VocabCache):
         return list(self._data.keys())
 
     def as_text(self) -> str:
-        if not self._data:
-            return ""
+        return "\n".join(self._text_parts())
+
+    def _text_parts(self) -> list[str]:
         parts: list[str] = []
         for key, entries in self._data.items():
             parts.append(f"[notes:{key}]")
             parts.extend(entries)
-        return "\n".join(parts)
+        return parts
 
     def _load(self) -> None:
         data = _read_json_dict(self._path)
@@ -144,9 +145,10 @@ class ReferenceData(VocabCache):
             _write_json_atomic(self._path, self._data)
 
     def as_text(self) -> str:
+        return "\n".join(self._text_parts())
+
+    def _text_parts(self) -> list[str]:
         self._ensure_loaded()
         if not self._data:
-            return ""
-        lines = ["[reference]"]
-        lines.extend(f"{k}: {v}" for k, v in self._data.items())
-        return "\n".join(lines)
+            return []
+        return ["[reference]", *(f"{k}: {v}" for k, v in self._data.items())]
