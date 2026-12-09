@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import logging
+import threading
 import time
 from collections import Counter
 from dataclasses import replace
@@ -54,6 +55,15 @@ def fallback_counts() -> dict[str, int]:
       the first was used.
     - "no_query": LangChainMemoryAdapter.load_memory_variables() got no
       input and returned the full history unfiltered.
+    - "unclosed_fence": memory holds a code fence (``` or ~~~) that never
+      closes; it was ignored, so the header lines after it still start
+      sections (see deepcq.fences).
+    - "fence_scan_whole_text": a tier was asked for the code fences of a
+      text that isn't its current as_text(), so they were found in the
+      whole text rather than per entry.
+    - "write_refused_unread", "write_refused_new_section", "edit_miss",
+      "edit_ambiguous", "edit_prefix_stripped": ContextTools write tools
+      (writable=True) refused or adjusted a model's edit; see ContextTools.
     """
     return dict(_FALLBACK_COUNTS)
 
@@ -130,8 +140,13 @@ class DeepCQ:
         self.reference = ReferenceData(reference_path)
         self.track_usage = track_usage
         self.log_query_text = log_query_text
-        # locate() turns this off: the text it searches isn't stored memory.
+        # locate() turns these off: the text it searches isn't stored memory.
         self._report_gaps = True
+        self._report_fences = True
+        # Held by every ContextTools on this instance for each tool call, so
+        # writes from several agents sharing this memory don't interleave
+        # (a read-modify-write of one state entry would lose an edit).
+        self._lock = threading.RLock()
         self.reset_usage()
 
     # -- helpers -------------------------------------------------------------
@@ -149,19 +164,19 @@ class DeepCQ:
         """The section's blocks as query() returns them: the first line-start
         copy in each sectioned tier, stripped. Reuses the text scoring just
         extracted (the tier's cache) when it is current."""
-        pat = self.schema.extraction_pattern(section)
         schema_id = self.schema.schema_id()
         pieces = []
         for tier_name in _SECTIONED_TIERS:
             text = tier_texts[tier_name]
             if not text:
                 continue
-            entry = getattr(self, tier_name)._fresh_entry(schema_id, section)
+            tier = getattr(self, tier_name)
+            entry = tier._fresh_entry(schema_id, section)
             if entry is not None:
                 matched = entry[0]
             else:
-                m = pat.search(text)
-                matched = m.group(0) if m else ""
+                first = next(self.schema.section_blocks(text, section, tier._fence_scan(text)), None)
+                matched = text[first[0]:first[1]] if first else ""
             piece = matched.strip()
             if piece:
                 pieces.append(piece)
@@ -176,6 +191,37 @@ class DeepCQ:
         if self.track_usage:
             self._fallbacks[kind] += 1
         return _FALLBACK_COUNTS[kind]
+
+    def _copies(self, tier_name: str, text: str, section: str) -> int:
+        """Line-start copies of `section` in a sectioned tier's text, header
+        lines inside fenced code blocks not counted."""
+        tier = getattr(self, tier_name)
+        return sum(1 for _ in self.schema.section_blocks(text, section, tier._fence_scan(text)))
+
+    def _report_unclosed_fences(self, tier_texts: dict[str, str]) -> None:
+        """Count a query run over memory holding a code fence that never
+        closes (ignored, so the headers after it still start sections), and
+        log each tier once per version."""
+        unclosed = {}
+        for tier_name in _SECTIONED_TIERS:
+            text = tier_texts[tier_name]
+            if text:
+                n = getattr(self, tier_name)._fence_scan(text).unclosed
+                if n:
+                    unclosed[tier_name] = n
+        if not unclosed:
+            return
+        total = self._count_fallback("unclosed_fence")
+        for tier_name, n in unclosed.items():
+            tier = getattr(self, tier_name)
+            if tier._fence_warned_version == tier.version:
+                continue
+            tier._fence_warned_version = tier.version
+            logger.warning(
+                "deepcq: %d code fence(s) in tier %r never close; they are ignored, so header "
+                "lines after them still start sections (process total unclosed_fence: %d)",
+                n, tier_name, total,
+            )
 
     @staticmethod
     def _select(
@@ -290,7 +336,11 @@ class DeepCQ:
         # Headers in state that the schema doesn't declare: query() can never
         # return their content. Header names come from memory, so the log
         # names them only with log_query_text; the result always lists them.
-        unknown = split_sections(tier_texts["state"], schema).unknown
+        if self._report_fences:
+            self._report_unclosed_fences(tier_texts)
+        unknown = split_sections(
+            tier_texts["state"], schema, fences=self.state._fence_scan(tier_texts["state"])
+        ).unknown
         new_unknown = [n for n in unknown if (schema.schema_id(), n.lower()) not in _WARNED_UNKNOWN]
         if new_unknown:
             _WARNED_UNKNOWN.update((schema.schema_id(), n.lower()) for n in new_unknown)
@@ -312,7 +362,7 @@ class DeepCQ:
                     if key in _WARNED_DUPLICATES:
                         continue
                     _WARNED_DUPLICATES.add(key)
-                    copies = sum(1 for _ in schema.extraction_pattern(sec).finditer(tier_texts[tier_name]))
+                    copies = self._copies(tier_name, tier_texts[tier_name], sec)
                     logger.warning(
                         "deepcq: section %r appears %d times in tier %r; only the first copy "
                         "is used (process total duplicate_section: %d)", sec, copies, tier_name, total,
@@ -499,7 +549,8 @@ class DeepCQ:
         QueryResult.omitted_note() and section_map().
         """
         for tier in (self.state, self.notes, self.reference):
-            found = split_sections(tier.as_text(), self.schema).find(name, prefix=prefix)
+            text = tier.as_text()
+            found = split_sections(text, self.schema, fences=tier._fence_scan(text)).find(name, prefix=prefix)
             if found:
                 return found.text
         return self._get_entry(name)
@@ -538,6 +589,20 @@ class DeepCQ:
                 self._usage[section].reloaded_after_omit += 1
             else:
                 self._usage[section].reloaded_while_included += 1
+
+    def _note_write(self, section: str, refused: bool) -> None:
+        """Count that the model changed a section through a write tool, or
+        that the read rule refused the change. Declared sections only
+        (matched case-insensitively), like the other usage counters."""
+        if not self.track_usage:
+            return
+        canonical = next((s for s in self.schema.sections if s.lower() == section.strip().lower()), None)
+        if canonical is None:
+            return
+        if refused:
+            self._usage[canonical].write_refused += 1
+        else:
+            self._usage[canonical].written += 1
 
     # -- usage and health ----------------------------------------------------------
 
@@ -616,6 +681,7 @@ class DeepCQ:
             for attr, target in (
                 ("reloaded_after_omit", report.reloaded_after_omit),
                 ("reloaded_while_included", report.reloaded_while_included),
+                ("write_refused", report.write_refused),
             ):
                 counts = [(sec, getattr(u, attr)) for sec, u in self._usage.items() if getattr(u, attr)]
                 counts.sort(key=lambda item: (-item[1], position[item[0]]))
@@ -659,10 +725,9 @@ class DeepCQ:
                     report.oversized[sec] = size
 
         for sec in schema.sections:
-            pat = schema.extraction_pattern(sec)
             dup_tiers = [
                 tier_name for tier_name in _SECTIONED_TIERS
-                if tier_texts[tier_name] and sum(1 for _ in pat.finditer(tier_texts[tier_name])) > 1
+                if tier_texts[tier_name] and self._copies(tier_name, tier_texts[tier_name], sec) > 1
             ]
             if dup_tiers:
                 report.duplicates[sec] = dup_tiers

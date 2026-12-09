@@ -34,6 +34,9 @@ class AppState(VocabCache):
     def as_text(self) -> str:
         return "\n".join(self._sections.values())
 
+    def _text_parts(self) -> list[str]:
+        return list(self._sections.values())
+
     def as_dict(self) -> dict[str, str]:
         return dict(self._sections)
 

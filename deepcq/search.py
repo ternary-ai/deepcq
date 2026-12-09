@@ -60,6 +60,9 @@ class SearchHit:
     matched: list[str] = field(default_factory=list)   # what the pattern matched, in order
     before: list[str] = field(default_factory=list)    # context lines above
     after: list[str] = field(default_factory=list)     # context lines below
+    # Line numbers (as `line` counts them) of the hit and context lines that
+    # were cut to max_line_chars: the model didn't see those lines whole.
+    shortened_lines: list[int] = field(default_factory=list)
 
 
 @dataclass
@@ -73,6 +76,26 @@ class SearchResult:
     @property
     def truncated(self) -> bool:
         return self.total_hits > len(self.hits)
+
+
+def hit_line(unit: str, line: int, text: str) -> str:
+    """A search hit as ContextTools.search_memory() renders it."""
+    return f"- {unit}, line {line}: {text}"
+
+
+def context_line(line: int, text: str) -> str:
+    """A context line around a hit, as ContextTools.search_memory() renders it."""
+    return f"    line {line}: {text}"
+
+
+# The prefixes hit_line() and context_line() put before memory text. Models
+# copy lines from search output into edits; the write tools strip these.
+SEARCH_PREFIX_RE = re.compile(r"^(?:- [^\n]+?, line \d+: |    line \d+: )", re.MULTILINE)
+
+
+def strip_search_prefixes(text: str) -> str:
+    """`text` without the search-output prefixes at the start of its lines."""
+    return SEARCH_PREFIX_RE.sub("", text)
 
 
 def _word_pattern(word: str, whole_words: bool) -> str:
@@ -142,7 +165,8 @@ def memory_units(cq: "DeepCQ") -> list[tuple[str, str]]:
     reference entries, cache entries, history turns. Each text is what
     get_section(name) returns for it."""
     units: list[tuple[str, str]] = []
-    split = split_sections(cq.state.as_text(), cq.schema)
+    state_text = cq.state.as_text()
+    split = split_sections(state_text, cq.schema, fences=cq.state._fence_scan(state_text))
     if split.preamble.strip():
         units.append(("state", split.preamble.strip("\n")))
     seen: dict[str, int] = {}
@@ -213,13 +237,16 @@ def search_memory(
             total += 1
             found = True
             if len(hits) < max_hits:
+                first = max(0, i - context)
+                last = min(len(lines), i + 1 + context)
                 hits.append(SearchHit(
                     unit=name,
                     line=i + 1,
                     text=_shorten(line, matches[0], max_line_chars),
                     matched=list(dict.fromkeys(m.group(0) for m in matches)),
-                    before=[l[:max_line_chars] for l in lines[max(0, i - context):i]],
-                    after=[l[:max_line_chars] for l in lines[i + 1:i + 1 + context]],
+                    before=[l[:max_line_chars] for l in lines[first:i]],
+                    after=[l[:max_line_chars] for l in lines[i + 1:last]],
+                    shortened_lines=[k + 1 for k in range(first, last) if len(lines[k]) > max_line_chars],
                 ))
         if found:
             with_hits.append(name)

@@ -2,7 +2,9 @@
 from __future__ import annotations
 import re
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Sequence
+from typing import TYPE_CHECKING, Iterator, Sequence
+
+from .fences import FenceScan, scan_fences
 
 if TYPE_CHECKING:
     from .vocabulary import SynonymMap
@@ -200,6 +202,14 @@ class MemorySchema:
         ends = rf"(?=\n(?:{known}|{generic})|\Z)" if known else rf"(?=\n{generic}|\Z)"
 
         flags = re.DOTALL | re.IGNORECASE | re.MULTILINE
+        # The same rules split in two, for text with fenced code blocks:
+        # where a section starts, and the next header line that ends it.
+        # Compiled on first use, like the mention patterns: most memory
+        # holds no fences.
+        self._end_source = rf"\n(?:{known}|{generic})" if known else rf"\n(?:{generic})"
+        self._end_pattern: re.Pattern[str] | None = None
+        self._start_sources: dict[str, str] = {}
+        self._start_patterns: dict[str, re.Pattern[str]] = {}
         self._extraction_patterns: dict[str, re.Pattern[str]] = {}
         # Compiled on first use: only the free-text tiers need them, and
         # compiling is the main cost of a schema with many sections.
@@ -212,6 +222,7 @@ class MemorySchema:
             self._extraction_patterns[section] = re.compile(
                 rf"({header_re(section, line_start=True)}.*?){ends}", flags
             )
+            self._start_sources[section] = header_re(section, line_start=True)
             # Free-text tiers ("USER: [deploy] failed") mention a section
             # anywhere in a line.
             self._mention_sources[section] = rf"({header_re(section)}.*?){ends}"
@@ -233,8 +244,45 @@ class MemorySchema:
 
     def extraction_pattern(self, section: str) -> re.Pattern[str]:
         """The section's block in sectioned text (state / notes / reference):
-        from a line-start header up to the next header line."""
+        from a line-start header up to the next header line. The regex knows
+        nothing about fenced code blocks; section_blocks() does."""
         return self._extraction_patterns[section]
+
+    def section_blocks(
+        self, text: str, section: str, fences: FenceScan | None = None
+    ) -> Iterator[tuple[int, int]]:
+        """(start, end) of each line-start block of `section` in sectioned
+        text, in order, as extraction_pattern() finds them, except that
+        header lines inside fenced code blocks neither start nor end a
+        section. `fences` defaults to scan_fences(text); a tier passes its
+        own scan, found per entry. Without fences, this is exactly
+        extraction_pattern().finditer()."""
+        if fences is None:
+            fences = scan_fences(text)
+        if not fences.spans:
+            for m in self._extraction_patterns[section].finditer(text):
+                yield m.span()
+            return
+        start_pat = self._start_patterns.get(section)
+        if start_pat is None:
+            start_pat = re.compile(self._start_sources[section], self._flags)
+            self._start_patterns[section] = start_pat
+        if self._end_pattern is None:
+            self._end_pattern = re.compile(self._end_source, self._flags)
+        end_pat = self._end_pattern
+        pos = 0
+        while True:
+            m = start_pat.search(text, pos)
+            while m is not None and fences.inside(m.start()):
+                m = start_pat.search(text, m.start() + 1)
+            if m is None:
+                return
+            e = end_pat.search(text, m.end())
+            while e is not None and fences.inside(e.start() + 1):
+                e = end_pat.search(text, e.start() + 1)
+            end = e.start() if e is not None else len(text)
+            yield m.start(), end
+            pos = end
 
     def mention_pattern(self, section: str) -> re.Pattern[str]:
         """Like extraction_pattern(), but the header may appear mid-line —
@@ -250,7 +298,9 @@ class MemorySchema:
 
     def header_pattern(self) -> re.Pattern[str]:
         """Matches any line-start header in `section_header_format`, known to
-        the schema or not; the name is in group "name"."""
+        the schema or not; the name is in group "name". The regex also
+        matches header lines inside fenced code blocks; split_sections()
+        skips those."""
         return self._header_re
 
 

@@ -249,6 +249,10 @@ only if an integration without tools needs other languages.
 
 The changelog has the details.
 
+- **0.5.2**: editing memory under a read rule
+  (`ContextTools(writable=True)`: `replace_section`, `edit_memory`,
+  `apply_sections()`, `changes()`, `ReadLedger`), `include_preamble`,
+  header lines in fenced code blocks no longer split sections.
 - **0.4.0**: context budget, section descriptions, section map, memory gap
   signal, duplicate-section warning, usage statistics and health report,
   pinned sections, unknown-section report (state tier), section parser and

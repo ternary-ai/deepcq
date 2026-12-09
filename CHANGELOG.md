@@ -1,5 +1,54 @@
 # Changelog
 
+## 0.5.2 — 2026-12-09
+
+### Added
+
+- **Editing memory, under a read rule.** `ContextTools(writable=True)` adds
+  two tools for the model, `replace_section` and `edit_memory`, plus
+  `apply_sections()` for a model's whole sectioned output and `changes()`
+  for the integrator to save. A model may only overwrite what it has read:
+  each instance keeps a `ReadLedger` of the lines it showed the model, and
+  a change that would remove an unread line is refused, logged and counted
+  (`write_refused_unread`). Works with one state entry per section, or one
+  entry holding a whole document (`write_key`), in any header format. Only
+  state text is written, and deepcq never saves. With `writable=False`
+  (the default), the tools, specs and instructions are byte-identical to
+  0.5.1.
+- **The model never names a state entry by default.** Without `write_key`,
+  a new section would become a new state entry whose key is the section
+  name the model chose; that is refused unless
+  `ContextTools(allow_new_entries=True)`, and counted as
+  `write_refused_new_section`. `ChangeSummary.new_entries` lists the keys
+  an instance created, for integrators that save entries under their keys.
+- **Agents sharing one memory don't lose each other's edits.** Every
+  `ContextTools` on a `DeepCQ` takes that instance's lock for each call, so
+  writes from agents in different threads are serialized.
+- `ReadLedger` and `lost_lines()` are exported, for integrators with their
+  own write paths; `ApplyResult`, `ChangeSummary` and `RefusedWrite` too.
+- `context(include_preamble=True)` puts the text before the first header
+  first in the content, counted against the budget.
+- Fallback kinds `write_refused_unread`, `write_refused_new_section`,
+  `edit_miss`, `edit_ambiguous`,
+  `edit_prefix_stripped` and `unclosed_fence`. `SectionUsage.written` and
+  `write_refused`; `HealthReport.write_refused`.
+- `SearchHit.shortened_lines`, `Section.start` and `Section.end`,
+  `MemorySchema.section_blocks()`.
+
+### Fixed
+
+- **A header line inside a fenced code block no longer splits its
+  section.** A `## Risks` line in a markdown example, or a `[server]` line
+  in a TOML snippet, used to start a new section: `query()` counted a
+  spurious `duplicate_section` and cut the section at the fence, and
+  `get_section()`, `search_memory` and `load_section` did the same. Fenced
+  blocks (```` ``` ```` or `~~~`) are now skipped in the state, notes and
+  reference tiers, per state entry and per note. A fence that never closes
+  is ignored, so the headers after it still count, and is reported as the
+  `unclosed_fence` fallback. Memory without fences is read exactly as in
+  0.5.1. Finding fences takes time linear in the text (up to a log
+  factor), so text crafted with many unclosed fences can't stall a query.
+
 ## 0.5.1 — 2026-11-28
 
 ### Changed

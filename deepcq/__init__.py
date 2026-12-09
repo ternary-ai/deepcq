@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from importlib import import_module
 
-__version__ = "0.5.1"
+__version__ = "0.5.2"
 
 _EXPORTS = {
     "DeepCQ": ("deepcq.core", "DeepCQ"),
@@ -51,6 +51,11 @@ _EXPORTS = {
     "build_search_pattern": ("deepcq.search", "build_search_pattern"),
     "SearchHit": ("deepcq.search", "SearchHit"),
     "SearchResult": ("deepcq.search", "SearchResult"),
+    "ReadLedger": ("deepcq.ledger", "ReadLedger"),
+    "lost_lines": ("deepcq.ledger", "lost_lines"),
+    "ApplyResult": ("deepcq.editing", "ApplyResult"),
+    "ChangeSummary": ("deepcq.editing", "ChangeSummary"),
+    "RefusedWrite": ("deepcq.editing", "RefusedWrite"),
 }
 
 __all__ = [
@@ -67,6 +72,7 @@ __all__ = [
     "ContextChange", "NetSaving", "ContextTools", "ToolContext", "ReloadRecord",
     "CompactionPlan", "plan_compaction",
     "search_memory", "build_search_pattern", "SearchHit", "SearchResult",
+    "ReadLedger", "lost_lines", "ApplyResult", "ChangeSummary", "RefusedWrite",
 ]
 
 

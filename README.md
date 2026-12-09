@@ -15,9 +15,11 @@ Relevance is computed from the query's own words and figures against text
 already in memory, using plain regex and a lightweight stemmer, so the same
 memory and the same question always give the same result.
 
-deepcq is a read layer. It works underneath model-driven memory systems
-(which decide what to write and keep it correct) and makes the per-question
-selection fast, deterministic and auditable.
+deepcq works underneath model-driven memory systems and makes the
+per-question selection fast, deterministic and auditable. From 0.5.2 it
+also lets the model edit sectioned memory, under one rule: a model may only
+overwrite what it has read (see "Letting the model edit memory"). deepcq
+never decides what to write and never saves anything itself.
 
 ## Install
 
@@ -240,6 +242,15 @@ the prefix is a header. The free-text tiers (cache, history) still score a
 section from a mention anywhere in a line (`"USER: [deploy] failed"`), via
 `MemorySchema.mention_pattern(section)`.
 
+A header line inside a fenced code block (```` ``` ```` or `~~~`) is code,
+not a header (0.5.2): a `## Risks` line in a markdown example, or a
+`[server]` line in a TOML snippet, stays inside the section it sits in.
+Fences are found per state entry and per note, so a fence never runs from
+one entry into the next. A fence that never closes is ignored, so the
+headers after it still count, and is reported as the `unclosed_fence`
+fallback. `MemorySchema.section_blocks()` finds a section's blocks with
+these rules; `extraction_pattern()` is the plain regex.
+
 Returned pieces are joined with a single newline, like the original text,
 so the filtered content is never longer than the input.
 
@@ -373,10 +384,11 @@ names of undeclared headers found in memory (which are always listed in
 The agent should find the memory a question needs the way Claude Code
 finds the code to edit: start from a first selection, see what else
 exists, grep for a few words, read what is relevant, and judge relevance
-itself. deepcq supplies those tools, read-only and deterministic; the
-model chooses what to search for (synonyms, word stems, related terms, in
-any language) and what to load. Nothing writes, edits, compacts or
-archives memory, and no model is called inside deepcq.
+itself. deepcq supplies those tools, deterministically; the model chooses
+what to search for (synonyms, word stems, related terms, in any language)
+and what to load. The tools below only read; editing is opt-in (see
+"Letting the model edit memory"). Nothing compacts or archives memory, and
+no model is called inside deepcq.
 
 ```python
 from deepcq import ContextTools
@@ -450,6 +462,80 @@ first selection plus tools, and tools only, over 21 questions in English,
 German and Chinese. `--estimate` prints the cost without calling the API;
 a run needs `--yes`.
 
+### Letting the model edit memory (0.5.2)
+
+An agent that keeps a document in memory (a report, a plan, a runbook)
+also has to change it. A model shown a filtered view and asked to return
+the whole document retypes what it could see and loses the rest: one
+integrator's document lost 83 lines over two rewrites, including an
+earlier audit's tables. With `writable=True`, `ContextTools` lets the model
+change one section, or one piece of text, in place, under one rule: **a
+model may only overwrite what it has read.**
+
+```python
+tools = ContextTools(cq, writable=True)        # write_key="report" for one document
+ctx = tools.context(question, include_preamble=True)
+# ... the model calls replace_section / edit_memory through tools.handle() ...
+changes = tools.changes()
+if changes.changed:
+    for key, text in changes.entries.items():  # deepcq never saves
+        save(key, text)                         # keys in changes.new_entries came from the model
+```
+
+| Tool | Like | Does |
+|---|---|---|
+| `replace_section(name, text)` | rewriting one file | replace, delete (`""`) or add one section |
+| `edit_memory(old_text, new_text, section=None)` | a find-and-replace edit | change text that occurs exactly once |
+
+- **The read rule.** Each instance keeps a `ReadLedger` of every line it
+  showed the model: the context, loaded sections (whole or a line range),
+  and search hits and context lines shown whole. A replacement or delete
+  that would remove a line the model never saw is refused, memory is left
+  unchanged, and the reply tells the model which section to load. Lines are
+  keyed by their text, whitespace collapsed; a line with no letter or digit
+  in any script (`---`, a table rule) doesn't count. Call
+  `tools.ledger.mark(text)` for anything you show the model yourself.
+- **A second writer.** A line another agent added after this conversation
+  read the section is unread here, so a replacement that would drop it is
+  refused. Every `ContextTools` on one `DeepCQ` takes that instance's lock
+  for each call, so agents in different threads never lose each other's
+  edits. Your own `cq.state.set()` calls don't take the lock.
+- **Two layouts.** State can hold one entry per section
+  (`state.set("errors", "[errors]\n...")`) or one entry with a whole
+  document. Without `write_key`, a section is found in the entry holding
+  its header. A new section would become a new entry named after it, a key
+  the model chose, so it is refused unless `allow_new_entries=True`
+  (counted as `write_refused_new_section`); `changes().new_entries` lists
+  the keys created, so check them before using one as a file name. With
+  `write_key="report"`, only that entry is edited, and new sections are
+  appended to it.
+- **Names** are the ones `load_section` and `search_memory` show: `"Name"`,
+  `"Name#2"` for a second copy of a header, and `"state"` for the text
+  before the first header. Writes never match by prefix. A name that only
+  resembles a section (`"Summary (re-audit #2)"`) is a new section.
+- **Byte for byte.** Replacing a section leaves every other byte of its
+  entry as it was, including blank lines and the preamble.
+- `edit_memory` takes text copied from `load_section` or `search_memory`.
+  When it only matches once the `- name, line N: ` prefixes of search
+  output are removed, that match is used, and counted.
+- `apply_sections(text)` applies a model's whole sectioned output (say, the
+  document it returned as its final answer) section by section: unchanged
+  sections are skipped, new ones added, each replacement checked by the
+  read rule. Refusals are collected in the `ApplyResult`, never raised, and
+  a section the output leaves out is kept, never deleted.
+- `context(..., include_preamble=True)` puts the text before the first
+  header (a title, a date) first. It counts against the budget; when it
+  doesn't fit it is left out, counted as `budget_cut` and named in the note.
+- **Counted and logged.** Refusals and fixed-up edits are fallback kinds
+  (`write_refused_unread`, `write_refused_new_section`, `edit_miss`,
+  `edit_ambiguous`, `edit_prefix_stripped`), logged at warning. `stats()` counts each write.
+  `SectionUsage.written` and `write_refused` feed `health_report()`, which
+  lists sections whose writes keep being refused. Log records name declared
+  sections and counts, never memory text.
+- Only the state tier is written: notes, reference data, the cache and
+  history never are. `writable=False` (the default) gives exactly the
+  0.5.1 tools, specs and instructions.
+
 ### Measuring what word matching misses
 
 `calibrate()` also reports `lexical_misses`: expected sections that shared
@@ -493,7 +579,10 @@ deepcq/
 │   ├── anchors.py               # literal-anchor extraction
 │   ├── decay.py                 # Recency + decay functions
 │   ├── usage.py                 # usage counters + health report
-│   ├── tools.py                 # ContextTools: read-only tools for model-managed context
+│   ├── tools.py                 # ContextTools: tools for model-managed context, guarded writes
+│   ├── ledger.py                # ReadLedger, lost_lines(): what the model has read
+│   ├── editing.py               # applying a model's edits to sectioned state text
+│   ├── fences.py                # fenced code blocks: header lines inside them are code
 │   ├── search.py                # search_memory(): grep over memory with the dynamic regex
 │   ├── compaction.py            # plan_compaction(): which chat turns to keep verbatim
 │   ├── vocabulary.py            # SynonymMap, load_pack()

@@ -79,6 +79,7 @@ def locate(
     # reports — the text being searched isn't stored memory.
     cq = DeepCQ(schema=schema, track_usage=False)
     cq._report_gaps = False
+    cq._report_fences = False
     for i, c in chunks.items():
         cq.state.set(f"chunk_{i}", f"{_CHUNK_HEADER_FORMAT.format(name=f'chunk_{i}')}\n{c}")
 
