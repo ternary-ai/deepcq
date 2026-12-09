@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.5.3 — 2026-12-09
+
+### Fixed
+
+- **A notes entry whose text holds header lines is searched and loaded
+  whole.** `get_section("notes:<key>")` matched the entry's own
+  `[notes:<key>]` wrapper line as a header and ended it at the first
+  header inside the entry's text, such as `[Thesis]`. `memory_units()`
+  takes its text from `get_section()`, so `search_memory` and
+  `load_section` saw only the wrapper line and none of the entry's lines,
+  with no fallback counted. A name with a tier prefix (`notes:` or
+  `reference:`) that names an entry exactly now returns the whole entry
+  first; a bare name like `"Risks"` still finds that header inside the
+  entry. Affected 0.5.0 to 0.5.2.
+
 ## 0.5.2 — 2026-12-09
 
 ### Added

@@ -242,3 +242,31 @@ def test_concentration_example_is_reachable_through_search():
 def test_tool_description_regex_example_has_a_single_backslash():
     desc = ContextTools(_build()).specs()[1]["description"]
     assert '"kündigung\\w*" finds "Kündigungsfrist"' in desc
+
+
+# --- notes entries whose text holds header lines ---------------------------------------
+
+def _cq_with_sectioned_note():
+    cq = DeepCQ(schema=MemorySchema(sections=["Thesis", "Risks"]))
+    cq.notes.append("thesis", "[Thesis]\nrates fall, growth stocks rally\n[Risks]\ninflation sticks")
+    return cq
+
+
+def test_entry_with_headers_in_its_text_is_one_whole_unit():
+    cq = _cq_with_sectioned_note()
+    units = dict(memory_units(cq))
+    assert units["notes:thesis"] == (
+        "[notes:thesis]\n[Thesis]\nrates fall, growth stocks rally\n[Risks]\ninflation sticks"
+    )
+    assert cq.get_section("NOTES: Thesis") == units["notes:thesis"]
+
+
+def test_entry_with_headers_in_its_text_is_searchable():
+    cq = _cq_with_sectioned_note()
+    assert _hits(cq, terms="inflation") == [("notes:thesis", 5)]
+    assert _hits(cq, terms="inflation", unit="notes:thesis") == [("notes:thesis", 5)]
+
+
+def test_bare_header_name_still_finds_the_header_inside_a_note():
+    cq = _cq_with_sectioned_note()
+    assert cq.get_section("Risks") == "[Risks]\ninflation sticks"
